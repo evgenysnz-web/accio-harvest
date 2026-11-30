@@ -1,0 +1,3276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Магическое поместье: 1946 год (Версия 11.6)</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<style>
+  * { box-sizing: border-box; font-family: 'Courier New', monospace; }
+  body { background: #17130f; color: #eadcc4; margin: 0; padding: 12px; display: flex; flex-direction: column; align-items: center; }
+  .container { max-width: 1180px; width: 100%; background: #241e18; border: 3px solid #735736; border-radius: 8px; padding: 14px; box-shadow: 0 0 25px rgba(0,0,0,0.85); }
+  header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #574129; padding-bottom: 10px; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  h1 { margin: 0; font-size: 18px; color: #f5cd79; }
+  .badge { background: #382b1d; border: 1px solid #9e7b4f; padding: 3px 8px; border-radius: 4px; font-size: 12px; color: #ffd700; display: inline-block; margin-top: 4px; margin-right: 5px; }
+  .badge-warn { background: #5c1d18; border-color: #ff6b6b; color: #ffd700; }
+  .wallet { background: #1c1611; border: 1px solid #8c6b43; padding: 6px 10px; border-radius: 5px; font-weight: bold; font-size: 14px; }
+  .s-coin { color: #e0e0e0; font-size: 15px; } .k-coin { color: #cd7f32; font-size: 15px; }
+  .g-coin { color: #ffd700; font-size: 12px; }
+  .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grid-main { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 12px; }
+  @media (max-width: 860px) { .grid-main { grid-template-columns: 1fr; } }
+  .panel { background: #2e261e; border: 2px solid #523e27; border-radius: 6px; padding: 10px; margin-bottom: 10px; }
+  .panel h2 { margin: 0 0 8px 0; font-size: 15px; color: #e0ae60; border-bottom: 1px solid #4a3822; padding-bottom: 4px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; }
+  canvas { width: 100%; height: auto; aspect-ratio: 2 / 1; background: #3b5e2b; border: 2px solid #1a1510; border-radius: 4px; display: block; margin-bottom: 8px; }
+  .zone-box { background: #211b15; border: 1px solid #59432a; padding: 7px; border-radius: 4px; margin-bottom: 7px; font-size: 12px; }
+  .bed-box { margin: 0; }
+  .herd-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; border-bottom: 1px solid #3d2e1e; padding: 1px 0; }
+  .herd-sale { margin-top: 6px; padding: 5px; border: 1px dashed #735736; border-radius: 4px; }
+  .zone-title { font-weight: bold; color: #f5cd79; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .plots-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  button { background: #4a3721; color: #f5ebd6; border: 1px solid #8c6b43; padding: 4px 7px; cursor: pointer; border-radius: 3px; font-size: 12px; margin: 2px 2px 2px 0; }
+  button:hover:not(:disabled) { background: #6b5031; }
+  button:disabled { opacity: 0.38; cursor: not-allowed; }
+  .star-btn { background: transparent; border: none; color: #ffd700; font-size: 15px; padding: 0 4px 0 0; cursor: pointer; margin: 0; }
+  .star-btn:hover:not(:disabled) { background: transparent; }
+  .tab-btn { background: #241d16; border: 1px solid #735736; padding: 4px 10px; font-size: 12px; font-weight: bold; }
+  .tab-active { background: #6b5031; border-color: #f5cd79; color: #ffd700; }
+  .dot-new { display: inline-block; width: 8px; height: 8px; background: #ff4757; border-radius: 50%; margin-left: 4px; }
+  .btn-next { background: #2b6e32; border-color: #52b35b; font-size: 14px; font-weight: bold; padding: 9px 15px; }
+  .btn-next:hover:not(:disabled) { background: #368a3f; }
+  .btn-small { padding: 3px 8px; font-size: 12px; }
+  .btn-green { background: #2b6e32; }
+  .btn-tomato { background: #8c3b2b; }
+  .btn-accio { background: #4b2a6e; border-color: #b48ae0; color: #f3e6ff; font-size: 14px; font-weight: bold; padding: 9px 13px; }
+  .btn-accio:hover:not(:disabled) { background: #613a8c; }
+  .btn-danger { background: #6e221d; border-color: #b3423b; }
+  .btn-reset { background: #5e2622; border-color: #9e4740; font-size: 12px; padding: 5px 8px; }
+  .btn-gfx { font-size: 12px; padding: 5px 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border-bottom: 1px solid #423220; padding: 4px; text-align: left; }
+  th { color: #e0ae60; }
+  .up { color: #6ee787; } .down { color: #f27474; }
+  .muted { color: #bfa888; font-size: 12px; }
+  .cold { color: #8ab4f8; }
+  .tag-old { color: #90caf9; font-size: 11px; }
+  .tag-wood { color: #ffb74d; font-weight: bold; }
+  .ico { display: inline-block; width: 24px; height: 24px; vertical-align: middle; margin-right: 5px; background-repeat: no-repeat; }
+  .ico-pixel { width: 10px; height: 10px; border-radius: 2px; margin: 0 6px 0 2px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35); }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 5px; border-radius: 3px; margin-left: 4px; border: 1px solid; }
+  .tag-urgent { color: #ffb4a8; border-color: #b3423b; background: #3d1a16; }
+  .tag-fresh { color: #a8f0b8; border-color: #3f8a4a; background: #17301c; }
+  .tag-combo { color: #cfe0ff; border-color: #5a76a8; background: #1b2538; }
+  .tag-advance { color: #ffe08a; border-color: #9e7b4f; background: #382b1d; }
+  .rep { color: #ffd700; font-size: 12px; letter-spacing: 1px; }
+  .log { height: 125px; overflow-y: auto; background: #19140f; border: 1px solid #453421; padding: 7px; font-size: 12px; line-height: 1.4; }
+  .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.88); display: flex; justify-content: center; align-items: center; z-index: 20; padding: 15px; }
+  .modal-box { background: #2b231b; border: 3px solid #c99b4e; max-width: 660px; width: 100%; padding: 18px; border-radius: 8px; text-align: center; max-height: 100%; overflow-y: auto; }
+  .letter-box { background: #dfd3b8; color: #241c14; border: 4px double #6b4423; max-width: 520px; width: 100%; padding: 18px; border-radius: 6px; text-align: left; font-size: 13px; line-height: 1.5; max-height: 100%; overflow-y: auto; }
+  .letter-box h3 { margin-top: 0; color: #5c1d18; border-bottom: 1px solid #8c6b43; padding-bottom: 5px; text-align: center; }
+  .start-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; text-align: left; }
+  @media (max-width: 700px) { .start-cards { grid-template-columns: 1fr; } }
+  .s-card { background: #1f1913; border: 2px solid #6e5232; padding: 10px; border-radius: 6px; font-size: 12px; display: flex; flex-direction: column; justify-content: space-between; }
+  .s-card h4 { margin: 0 0 6px 0; color: #f5cd79; font-size: 14px; }
+  .contract-card, .news-card { background: #1f1913; border: 1px solid #735736; padding: 8px; border-radius: 5px; margin-bottom: 7px; font-size: 12px; line-height: 1.5; }
+  .contract-accepted { border-color: #52b35b; }
+  .news-fx { color: #f5cd79; font-size: 12px; }
+  .ico-img { object-fit: contain; cursor: zoom-in; }
+  .viewer { z-index: 40; cursor: zoom-out; }
+  .viewer-box { background: #2b231b; border: 3px solid #c99b4e; border-radius: 8px; padding: 14px; text-align: center; max-width: 100%; max-height: 100%; overflow: auto; }
+  .viewer-box img { display: block; margin: 0 auto 8px; max-width: 100%; }
+  .viewer-stack img { margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<div class="container" id="game-ui" style="display:none;">
+  <header>
+    <div>
+      <h1 id="estate-title">Магическое хозяйство (1946)</h1>
+      <div id="profile-badge"></div>
+      <div id="weather-badges"></div>
+    </div>
+    <div class="wallet">
+      Кошелёк: <span id="wallet-display">0 S</span>
+      <div class="g-coin">Общий капитал: <span id="net-worth">0 G</span></div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-reset" onclick="resetSave()">Начать заново</button>
+      <button class="btn-gfx" id="gfx-btn" onclick="toggleGfx()">Графика</button>
+      <button class="btn-accio" id="accio-btn" onclick="accioHarvest()">✨ Акцио, урожай!</button>
+      <button class="btn-next" id="next-btn" onclick="nextTurn()">Следующий шаг ➔</button>
+    </div>
+  </header>
+
+  <div class="grid-main">
+    <div>
+      <div class="panel">
+        <h2>Участок и постройки</h2>
+        <canvas id="farmCanvas" width="1280" height="640"></canvas>
+        <div id="buildings-bar" style="font-size:12px; margin-bottom:8px;"></div>
+        <div id="apple-zone" class="zone-box"></div>
+        <div id="fields-zone"></div>
+        <div id="greenhouse-zone" class="zone-box"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:12px;">
+          <b style="color:#e0ae60;">Огородные грядки:</b>
+          <span id="buy-bed-btn"></span>
+        </div>
+        <div class="plots-grid" id="beds-container"></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <h2>
+          <span>Склад, рынок и заказы</span>
+          <span>
+            <button id="tab-market-btn" class="tab-btn tab-active" onclick="switchTab('market')">Рынок</button>
+            <button id="tab-contracts-btn" class="tab-btn" onclick="switchTab('contracts')">Контракты<span id="contract-dot" class="dot-new" style="display:none;"></span></button>
+            <button id="tab-news-btn" class="tab-btn" onclick="switchTab('news')">Вести<span id="news-count"></span></button>
+            <button id="tab-books-btn" class="tab-btn" onclick="switchTab('books')">Книги</button>
+          </span>
+        </h2>
+        <div id="market-view">
+          <table>
+            <thead><tr><th>Товар (☆ закрепить)</th><th>Склад</th><th>Цена</th><th>Торговля</th></tr></thead>
+            <tbody id="market-body"></tbody>
+          </table>
+        </div>
+        <div id="contracts-view" style="display:none;"></div>
+        <div id="news-view" style="display:none;"></div>
+        <div id="books-view" style="display:none;"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Скотный двор, помощник и лесник</h2>
+        <div id="animals-panel" style="font-size:12px;"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Кухня и заготовки (10 блюд)</h2>
+        <div id="kitchen-panel" style="font-size:12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Хроника поместья (1946–1953)</h2>
+    <div class="log" id="log-box"></div>
+  </div>
+</div>
+
+<div class="modal" id="start-modal">
+  <div class="modal-box">
+    <div id="start-profile"></div>
+    <h2 style="color:#f5cd79; margin-top:0;">Магическая Британия, март 1946 года</h2>
+    <p style="font-size:13px;">Запасайте <b>дрова</b> на зиму, меняйтесь с <b>лесником</b>, выполняйте <b>контракты</b> и готовьтесь к году стихий!</p>
+    <div class="start-cards">
+      <div class="s-card">
+        <div>
+          <h4>1. Домик в Южной Англии</h4>
+          <p><b style="color:#6ee787;">(Рекомендуется новичкам)</b><br>• Тёплый климат (+4°C).<br>• Яблоня во дворе, <b>2 грядки</b>, <b>12 дров</b>, 2 курицы.<br>• Кошелёк: <b>35 S</b> | Расход: <b>2 S/ход</b>.</p>
+        </div>
+        <button class="btn-next" style="width:100%" onclick="initGame('south')">Начать в домике</button>
+      </div>
+      <div class="s-card">
+        <div>
+          <h4>2. Шотландия («Хогсмид»)</h4>
+          <p>• Суровый ветер, высокие цены.<br>• Яблоня во дворе, <b>4 грядки</b>, <b>15 дров</b>.<br>• Кошелёк: <b>85 S</b> | Расход: <b>5 S/ход</b>.</p>
+        </div>
+        <button class="btn-next" style="width:100%" onclick="initGame('hogsmeade')">Начать в Хогсмиде</button>
+      </div>
+      <div class="s-card">
+        <div>
+          <h4>3. Уилтшир («Поместье»)</h4>
+          <p>• <b>260 S</b>, 2 поля, <b>6 грядок</b>, теплица, сыроварня, погреб, корова, <b>20 дров</b>.<br>• <b>Эльф</b> поливает бесплатно!<br>• Нет яблони | Расход: <b>18 S/ход</b>!</p>
+        </div>
+        <button class="btn-next" style="width:100%" onclick="initGame('manor')">Начать в Поместье</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="letter-modal" style="display:none;">
+  <div class="letter-box">
+    <h3 id="l-title">Совиная почта</h3>
+    <div id="l-text"></div>
+    <div id="l-actions" style="text-align:center; margin-top:14px;"></div>
+  </div>
+</div>
+<div class="modal viewer" id="viewer-modal" style="display:none;" onclick="closeViewer()">
+  <div class="viewer-box" id="viewer-body"></div>
+</div>
+<script src="profile.js"></script>
+<script>
+const PROFILE = window.GAME_PROFILE || {};
+const KEY_PREFIX = PROFILE.id ? PROFILE.id + '_' : '';
+const SAVE_KEY = KEY_PREFIX + 'hp_farm_save_v11';
+const GFX_KEY = KEY_PREFIX + 'hp_farm_gfx_v9';
+const KNUTS_PER_SICKLE = 29;
+const KNUTS_PER_GALLEON = 493;
+const TURNS_PER_YEAR = 24;
+const MAX_YEARS = 7;
+const MAX_LOG_LINES = 160;
+const MAX_CONTRACTS = 5;
+const OFFER_TURNS = 4;
+const MAX_REPUTATION = 5;
+const HOUSE_WARN_LEVEL = 15;
+const BUILDING_WARN_LEVEL = 15;
+const MAX_BEDS = 8;
+const BED_PRICE = 870;
+const NORMAL_WEAR = 2;
+const STORM_WEAR = 14;
+const STORM_LOSS_CHANCE = 0.1;
+const FLOOD_LOSS_CHANCE = 0.1;
+const DROUGHT_LOSS_WATERED = 0.08;
+const DROUGHT_LOSS_DRY = 0.2;
+const GAME_VERSION = 11;
+const LEGACY_SAVE_KEY = KEY_PREFIX + 'hp_farm_save_v9';
+const PIXIE_MIN_TURNS = 2;
+const PIXIE_MAX_TURNS = 4;
+const PIXIE_PRICE_MULTS = [1.05, 1.1];
+const PIXIE_TARGETS = ['wheat', 'hay', 'mushrooms', 'bread', 'pickles'];
+const GH_WET_RATIO = 0.6;
+const GH_INTACT_LEVEL = 70;
+const GH_BROKEN_LEVEL = 40;
+const GH_HOT_TEMP = 20;
+const GH_COLD_TEMP = 5;
+const GH_PICK_HAY = 1;
+const MANDRAKE_HAY = 2;
+const REPAIR_RATES = { house: 5, barn: 8, greenhouse: 9 };
+const STORM_REPAIR_MULT = 12 / 7;
+const BARN_REBUILD_COST = 70 * KNUTS_PER_SICKLE;
+const BUILDING_LABELS = { house: 'Дом', barn: 'Хлев', greenhouse: 'Теплица' };
+const HAY_WARN_TURNS = 3;
+const BREEDING_FIRST_MONTH = 1;
+const BREEDING_LAST_MONTH = 3;
+const NEIGHBOR_BULL_CHANCE = 0.33;
+
+function fmtSK(knuts) {
+  const sign = knuts < 0 ? "-" : "";
+  let k = Math.abs(Math.round(knuts));
+  const s = Math.floor(k / KNUTS_PER_SICKLE);
+  k = k % KNUTS_PER_SICKLE;
+  if (s > 0 && k === 0) return sign + '<span class="s-coin">' + s + ' S</span>';
+  if (s > 0) return sign + '<span class="s-coin">' + s + ' S</span> <span class="k-coin">' + k + ' K</span>';
+  return sign + '<span class="k-coin">' + k + ' K</span>';
+}
+
+const MONTHS = ["Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь", "Январь", "Февраль"];
+const MONTHS_GEN = ["марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря", "января", "февраля"];
+const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
+const SEASON_BY_START_TURN = { 1: 'spring', 7: 'summer', 13: 'autumn', 19: 'winter' };
+const FORECAST_FIRST_TURNS_LEFT = 4;
+const FORECAST_ACCURACY_KEYS = { 4: 'forecastAccuracy', 2: 'forecastAccuracyMid', 1: 'forecastAccuracyLate' };
+const SEASON_NAMES_ACC = { spring: 'весну', summer: 'лето', autumn: 'осень', winter: 'зиму' };
+
+const BASE_PRICES = {
+  wood:        [90, 75, 55, 45, 45, 50, 65, 95, 130, 175, 195, 165],
+  wheat:       [95, 100, 80, 65, 55, 50, 45, 50, 60, 70, 85, 95],
+  hay:         [75, 65, 45, 30, 30, 35, 40, 55, 70, 85, 100, 95],
+  mushrooms:   [135, 140, 130, 110, 100, 105, 115, 130, 145, 160, 170, 155],
+  mandrake:    [580, 550, 500, 440, 420, 440, 470, 500, 560, 620, 700, 670],
+  potato:      [115, 120, 90, 70, 60, 55, 50, 55, 70, 85, 100, 110],
+  carrot:      [90, 95, 75, 60, 50, 50, 45, 50, 65, 75, 85, 90],
+  pumpkin:     [65, 65, 55, 55, 70, 90, 130, 260, 115, 85, 75, 70],
+  greenOnion:  [80, 75, 60, 50, 50, 55, 65, 75, 85, 90, 90, 85],
+  onion:       [100, 105, 85, 70, 60, 55, 50, 55, 70, 85, 95, 100],
+  cucumber:    [105, 95, 75, 52, 44, 44, 55, 75, 90, 105, 115, 110],
+  tomato:      [115, 110, 85, 65, 52, 48, 55, 75, 100, 115, 125, 125],
+  apple:       [105, 110, 115, 115, 95, 75, 60, 65, 80, 95, 105, 105],
+  milk:        [75, 70, 60, 55, 55, 60, 65, 75, 85, 95, 105, 90],
+  bakedMilk:   [42, 40, 35, 32, 32, 35, 38, 42, 48, 54, 60, 52],
+  cheese:      [145, 145, 130, 125, 125, 130, 135, 145, 160, 175, 180, 165],
+  egg:         [62, 72, 54, 46, 44, 46, 52, 60, 68, 76, 84, 72],
+  meat:        [250, 260, 220, 200, 190, 190, 200, 210, 230, 280, 270, 260],
+  chickenMeat: [145, 150, 125, 110, 105, 110, 120, 130, 140, 160, 155, 150],
+  salad:       [255, 245, 210, 175, 165, 170, 185, 220, 255, 275, 285, 275],
+  mushroomSoup:[290, 295, 265, 230, 215, 220, 235, 265, 295, 325, 345, 325],
+  pickles:     [275, 280, 265, 250, 245, 250, 260, 275, 290, 305, 315, 300],
+  bread:       [195, 200, 185, 175, 175, 180, 190, 200, 210, 220, 225, 215],
+  bakedCarrot: [390, 395, 355, 330, 320, 330, 345, 370, 405, 435, 450, 430],
+  stew:        [420, 430, 390, 370, 360, 370, 385, 405, 430, 470, 460, 445],
+  chickenPie:  [380, 385, 355, 335, 325, 335, 350, 370, 395, 430, 420, 405],
+  applePie:    [370, 370, 350, 330, 320, 310, 300, 330, 360, 390, 410, 390],
+  pumpkinPie:  [410, 400, 370, 360, 370, 390, 450, 660, 430, 400, 400, 390],
+  shepherdPie: [980, 990, 920, 880, 860, 880, 920, 960, 1020, 1120, 1100, 1060]
+};
+
+const ITEM_NAMES = {
+  wood: "Древесина (дрова)", wheat: "Пшеница", hay: "Сено и сух. корм", mushrooms: "Сушёные грибы", mandrake: "Мандрагора",
+  potato: "Картофель", carrot: "Морковь", pumpkin: "Тыква", greenOnion: "Зелёный лук",
+  onion: "Репчатый лук", cucumber: "Огурцы", tomato: "Помидоры", apple: "Яблоки",
+  milk: "Молоко", bakedMilk: "Топлёное молоко", cheese: "Сыр (выдержанный)", egg: "Яйца", meat: "Говядина", chickenMeat: "Курятина",
+  salad: "Овощной салат", mushroomSoup: "Грибной суп", pickles: "Банка солений", bread: "Деревенский хлеб",
+  bakedCarrot: "Запеч. морковь с сыром", stew: "Тушёнка говяжья", chickenPie: "Куриный пирог",
+  applePie: "Яблочный пирог", pumpkinPie: "Тыквенный пирог", shepherdPie: "Пастуший пирог"
+};
+
+const ITEM_COLORS = {
+  wood: '#8d5a2b', wheat: '#f2d046', hay: '#c9b458', mushrooms: '#a1887f', mandrake: '#b06ad0',
+  potato: '#c8a165', carrot: '#ff8c2a', pumpkin: '#e8641a', greenOnion: '#7bd66b', onion: '#e8c07a',
+  cucumber: '#46b356', tomato: '#ff4b3a', apple: '#ff5146', milk: '#f5f5f0', bakedMilk: '#e8d2a8',
+  cheese: '#f1c40f', egg: '#fff3d6', meat: '#c0392b', chickenMeat: '#f0a68a', salad: '#8bc34a',
+  mushroomSoup: '#b08a5a', pickles: '#5d8c3a', bread: '#d9a066', bakedCarrot: '#f39c4a', stew: '#8e4b32',
+  chickenPie: '#e0b070', applePie: '#d98b5f', pumpkinPie: '#e2843a', shepherdPie: '#c98d4f'
+};
+
+const SEASONAL_CROPS = ["potato", "carrot", "pumpkin", "greenOnion", "onion", "cucumber", "tomato", "apple"];
+const ANIMAL_ITEMS = ['egg', 'meat', 'chickenMeat'];
+const REPORT_ITEMS = ["wheat", "potato", "carrot", "pumpkin", "cucumber", "tomato", "apple", "egg", "milk", "wood"];
+const BUYABLE_ITEMS = ['wood', 'hay', 'wheat'];
+
+const RECIPES = [
+  { id: "salad", name: "Овощной салат", reqTool: "none", ing: { cucumber: 1, tomato: 1, greenOnion: 1 } },
+  { id: "mushroomSoup", name: "Грибной суп", reqTool: "none", ing: { mushrooms: 1, potato: 1 } },
+  { id: "pickles", name: "Банка солений", reqTool: "none", ing: { cucumber: 2, tomato: 2 } },
+  { id: "bread", name: "Деревенский хлеб", reqTool: "oven", ing: { wheat: 1, egg: 1 } },
+  { id: "bakedCarrot", name: "Запеч. морковь с сыром", reqTool: "oven", ing: { cheese: 1, carrot: 2, egg: 1 } },
+  { id: "stew", name: "Тушёнка говяжья", reqTool: "oven", ing: { meat: 1, onion: 2 } },
+  { id: "chickenPie", name: "Куриный пирог", reqTool: "oven", ing: { chickenMeat: 1, potato: 1, wheat: 1 } },
+  { id: "applePie", name: "Яблочный пирог", reqTool: "oven", ing: { apple: 2, wheat: 1, egg: 1 } },
+  { id: "pumpkinPie", name: "Тыквенный пирог", reqTool: "oven", ing: { pumpkin: 1, wheat: 1, egg: 1, milk: 1 } },
+  { id: "shepherdPie", name: "Пастуший пирог (7 ингр.)", reqTool: "oven", ing: { meat: 1, potato: 1, milk: 1, cheese: 1, tomato: 1, carrot: 1, onion: 1 } }
+];
+const DISH_IDS = RECIPES.map(function(r) { return r.id; });
+
+const BED_CROPS = [
+  { id: 'potato', cost: 87, label: 'Картоф. (3 S)' },
+  { id: 'carrot', cost: 58, label: 'Морковь (2 S)' },
+  { id: 'pumpkin', cost: 87, label: 'Тыква (3 S)' },
+  { id: 'onion', cost: 87, label: 'Лук (3 S)' },
+  { id: 'wheat', cost: 58, label: 'Пшеница (2 S)' }
+];
+const BED_CROP_NAMES = { potato: "Картофель", carrot: "Морковь", pumpkin: "Тыква", onion: "Лук (3 этапа)", wheat: "Пшеница" };
+const BED_YIELDS = { potato: { base: 3, hay: 1 }, carrot: { base: 4, hay: 1 }, pumpkin: { base: 2, hay: 1 }, onion: { base: 3, hay: 1 }, wheat: { base: 3, hay: 1 } };
+
+const BUILDINGS = {
+  cellar: { cost: 1305, flag: 'hasCellar', text: "Построен погреб-ледник!" },
+  oven: { cost: 1885, flag: 'hasOven', text: "Сложена кирпичная печь!" },
+  cheese: { cost: 1160, flag: 'hasCheeseMaker', text: "Установлена сыроварня!" },
+  kneazle: { cost: 870, flag: 'hasKneazle', text: "Куплен кот-жмыр!" },
+  gh: { cost: 2320, flag: 'hasGreenhouse', text: "Построена стеклянная теплица!" }
+};
+
+const REGIONS = {
+  south: { name: "Домик в Южной Англии (1946)", sprite: 'cottage', tempBonus: 4, priceMult: 0.92, upkeep: 58, money: 1015, wood: 12, beds: 2, elf: false, estate: false, appleTree: true, cows: 0, chickens: 2 },
+  hogsmeade: { name: "Шотландия («Хогсмид», 1946)", sprite: 'hogsmeade', tempBonus: 0, priceMult: 1.15, upkeep: 145, money: 2465, wood: 15, beds: 4, elf: false, estate: false, appleTree: true, cows: 0, chickens: 0 },
+  manor: { name: "Уилтшир («Поместье», 1946)", sprite: 'manor', tempBonus: 2, priceMult: 1.05, upkeep: 522, money: 7540, wood: 20, beds: 6, elf: true, estate: true, appleTree: false, cows: 1, chickens: 0 }
+};
+
+const WEATHER = {
+  springCalm: { name: "Дружная весна", t: 11, wind: 4, hint: "Ожидается ровная, дружная весна." },
+  springRain: { name: "Дождливая весна", t: 9, wind: 8, rain: true, hint: "Синоптики обещают тёплые весенние дожди – грядки польёт небо." },
+  springCold: { name: "Холодная ветреная весна", t: 5, wind: 14, rain: true, bad: true, hint: "Ожидается сырая и ветреная весна – навоз подорожает!" },
+  springFlood: { name: "Великое половодье", t: 7, wind: 11, rain: true, flood: true, bad: true, extreme: true, hint: "Тревога: реки выйдут из берегов! Посадки может смыть, хлев подтопит.", mult: { potato: 1.3, carrot: 1.3, hay: 1.3 } },
+  summerWarm: { name: "Тёплое ясное лето", t: 21, wind: 4, hint: "Комфортное ясное лето со слабым бризом." },
+  summerCool: { name: "Дождливое прохладное лето", t: 13, wind: 11, rain: true, bad: true, hint: "Лето обещает быть сырым и прохладным." },
+  summerHot: { name: "Сухое жаркое лето", t: 26, wind: 9, dry: 1, hint: "Ожидается сухое жаркое лето – следите за поливом!", mult: { hay: 1.2 } },
+  summerStorm: { name: "Великий летний ураган", t: 17, wind: 27, rain: true, storm: true, bad: true, extreme: true, hint: "Тревога: летом ожидаются сильнейшие ураганы! Крыши и посадки под угрозой.", mult: { apple: 1.4, wood: 0.8 } },
+  summerDrought: { name: "Небывалая засуха", t: 31, wind: 6, dry: 2, bad: true, extreme: true, hint: "Тревога: небывалая засуха! Часть посадок засохнет даже при поливе, луга выгорят.", mult: { hay: 1.6, wheat: 1.3 } },
+  autumnGold: { name: "Золотая тихая осень", t: 11, wind: 3, hint: "Ожидается тихая и сухая осень." },
+  autumnWet: { name: "Сырая ветреная осень", t: 8, wind: 13, rain: true, bad: true, hint: "Осень будет дождливой с порывистым ветром." },
+  autumnCold: { name: "Ранняя холодная осень", t: 5, wind: 10, bad: true, hint: "Возможны ранние заморозки и расход дров." },
+  autumnWinter: { name: "Зима посреди осени", t: -7, wind: 12, snow: true, bad: true, extreme: true, hint: "Тревога: зима придёт уже осенью! Морозы погубят посадки, дров уйдёт много.", mult: { wood: 1.4, hay: 1.3 } },
+  winterSnow: { name: "Обычная снежная зима", t: -10, wind: 7, snow: true, hint: "Обычная снежная зима – проверьте запас дров и сена." },
+  winterMild: { name: "Мягкая бесснежная зима", t: -3, wind: 5, hint: "Мягкая зима, дров уйдёт немного." },
+  winterFrost: { name: "Ледяной апокалипсис", t: -22, wind: 19, snow: true, bad: true, extreme: true, hint: "Тревога: надвигается лютая стужа – цены на дрова и навоз взлетят!", mult: { hay: 1.5 } }
+};
+const NORMAL_WEATHER = { spring: ['springCalm', 'springRain', 'springCold'], summer: ['summerWarm', 'summerCool', 'summerHot'], autumn: ['autumnGold', 'autumnWet', 'autumnCold'], winter: ['winterSnow', 'winterMild'] };
+const CALM_WEATHER = { spring: ['springCalm', 'springRain'], summer: ['summerWarm', 'summerHot'], autumn: ['autumnGold'], winter: ['winterSnow', 'winterMild'] };
+const EXTREME_WEATHER = { spring: ['springFlood'], summer: ['summerStorm', 'summerDrought'], autumn: ['autumnWinter'], winter: ['winterFrost'] };
+const EXTREME_YEAR_PLAN = { spring: 'springFlood', summer: 'summerStorm', autumn: 'autumnWinter', winter: 'winterFrost' };
+
+const NEWS = [
+  { id: 'calm', title: "Спокойный квартал", text: "Во всех четырёх краях Британии цены стабильны.", turns: 6 },
+  { id: 'ireland', title: "Ливни в Ирландии", text: "Ливни затопили ирландские поля пшеницы – зерно и хлеб дорожают.", turns: 6, mult: { wheat: 1.45, bread: 1.3 } },
+  { id: 'wales', title: "Урожай в Уэльсе", text: "В Уэльсе рекордный урожай картофеля и моркови – цены просели.", turns: 6, mult: { potato: 0.75, carrot: 0.75 } },
+  { id: 'pines', title: "Шторм в Шотландии", text: "Шторм повалил сосновые рощи – древесина подорожала.", turns: 5, mult: { wood: 1.4 } },
+  { id: 'fair', title: "Ярмарка в Хогсмиде", text: "В Хогсмиде шумит ярмарка – яблоки, пироги и сыр в цене.", turns: 3, mult: { apple: 1.3, applePie: 1.35, pumpkinPie: 1.35, cheese: 1.2 } },
+  { id: 'quidditch', title: "Финал по квиддичу", text: "Болельщики съезжаются на финал Кубка Британии – трактиры скупают сытную еду.", turns: 3, minYear: 2, mult: { bread: 1.3, chickenPie: 1.35, stew: 1.3, shepherdPie: 1.25 } },
+  { id: 'pox', title: "Драконья оспа", text: "Вспышка драконьей оспы: целители скупают мандрагору, грибы и суп.", turns: 4, minYear: 2, mult: { mandrake: 1.6, mushrooms: 1.3, mushroomSoup: 1.35 } },
+  { id: 'rationing', title: "Карточки у маглов", text: "Маглы ввели карточки на хлеб – мука и выпечка в дефиците.", turns: 5, mult: { wheat: 1.3, bread: 1.4, egg: 1.15 } },
+  { id: 'cheeseFrance', title: "Беда на сыроварнях Франции", text: "Французские сыроварни поразила плесень-кусака – британский сыр нарасхват.", turns: 4, minYear: 2, mult: { cheese: 1.4, bakedMilk: 1.2 } },
+  { id: 'pumpkinGlut', title: "Тыквенный год", text: "Соседи собрали гору тыкв – цены на тыквы упали.", turns: 4, mult: { pumpkin: 0.7 } },
+  { id: 'wedding', title: "Свадебный сезон", text: "В деревнях сезон свадеб – салаты, соленья и пироги в цене.", turns: 3, mult: { salad: 1.35, pickles: 1.3, chickenPie: 1.25, bread: 1.15 } },
+  { id: 'gnomes', title: "Нашествие садовых гномов", text: "Садовые гномы роют грядки по всей округе! Кот-жмыр отпугивает их.", turns: 4, risk: 'gnomes' },
+  { id: 'foxes', title: "Лисы у курятников", text: "Ночами лисы таскают кур. Кот-жмыр сторожит двор.", turns: 3, risk: 'foxes' },
+  { id: 'gringotts', title: "Пошлины Гринготтса", text: "Гоблины подняли пошлины – содержание усадьбы дороже на четверть.", turns: 4, minYear: 2, upkeep: 1.25 },
+  { id: 'owlStrike', title: "Совы бастуют", text: "Совятня Хогсмида бастует – новых заказов пока не будет.", turns: 2, noContracts: true },
+  { id: 'inspection', title: "Проверка Министерства", text: "Министерство проверяет качество – лежалый товар дешевеет, свежий в почёте.", turns: 4, minYear: 2, oldMult: 0.8, freshMult: 1.1 },
+  { id: 'aid', title: "Помощь пострадавшим", text: "Министерство собирает дрова и картофель для семей, пострадавших в войну.", turns: 6, contract: { client: "Министерство магии", items: { wood: 1.2, potato: 1 } } },
+  { id: 'ogg', title: "Огг готовит Хэллоуин", text: "Лесничий Хогвартса Огг ищет тыквы к празднику.", turns: 5, months: [5, 6, 7], contract: { client: "Огг, лесничий Хогвартса", items: { pumpkin: 0.8 } } },
+  { id: 'pixies', title: "Корнуэльские пикси", text: "Стая пикси пронеслась по амбарам округи и взвинтила цены.", turns: 3 }
+];
+const NEWS_BY_ID = {};
+NEWS.forEach(function(n) { NEWS_BY_ID[n.id] = n; });
+
+const CLIENTS = [
+  { name: "Трактир «Три метлы»", wants: [['potato', 1], ['egg', 1], ['bread', 2], ['applePie', 3], ['chickenPie', 3]] },
+  { name: "Кабанья голова", wants: [['onion', 1], ['meat', 2], ['cheese', 2], ['stew', 3]] },
+  { name: "Кухня Хогвартса", wants: [['carrot', 1], ['potato', 1], ['pumpkin', 1], ['bread', 2], ['pumpkinPie', 3], ['bakedCarrot', 3]] },
+  { name: "Дырявый котёл", wants: [['egg', 1], ['milk', 1], ['pickles', 2], ['mushroomSoup', 2], ['shepherdPie', 4]] },
+  { name: "Аптека Малпеппера", wants: [['greenOnion', 1], ['mushrooms', 2], ['mandrake', 2]] },
+  { name: "Сладкое королевство", wants: [['apple', 1], ['milk', 1], ['egg', 1], ['applePie', 3]] },
+  { name: "Ночной рыцарь", wants: [['bread', 2], ['pickles', 2], ['stew', 3], ['chickenPie', 4]] },
+  { name: "Огг, лесничий Хогвартса", wants: [['hay', 1], ['pumpkin', 1], ['chickenMeat', 2]] },
+  { name: "Больница Св. Мунго", wants: [['milk', 1], ['salad', 2], ['mushroomSoup', 2], ['mandrake', 3]] },
+  { name: "Мадам Розмерта", wants: [['cucumber', 1], ['tomato', 1], ['cheese', 2], ['salad', 2]] }
+];
+
+const FORESTER_WANTS = [
+  { item: "carrot", qty: 4 }, { item: "potato", qty: 4 }, { item: "onion", qty: 3 },
+  { item: "egg", qty: 4 }, { item: "cheese", qty: 2 }, { item: "pickles", qty: 1 },
+  { item: "stew", qty: 1 }, { item: "bread", qty: 2 }, { item: "applePie", qty: 1 }
+];
+
+const FINAL_RANKS = [
+  { below: 20, title: "Скромный арендатор" },
+  { below: 60, title: "Крепкий хозяин" },
+  { below: 150, title: "Уважаемый фермер" },
+  { below: 300, title: "Поставщик Хогвартса" },
+  { below: Infinity, title: "Магнат магической Британии" }
+];
+
+const TUNE = {
+  priceAll: 1, price: {},
+  forecastAccuracy: 0.67, forecastAccuracyMid: 0.75, forecastAccuracyLate: 0.95, singleExtremeChance: 0.65, midNewsChance: 0.12, hailChance: 0.05, weatherWeight: {},
+  growBase: 0.6, growWater: 0.4, growFert: 0.5, growMult: 1,
+  fieldYield: 8, fieldFertBonus: 2,
+  ghBase: 2, ghFert: 1, ghWet: 1, ghClimate: 1, ghMin: 1, ghMax: 3,
+  contractQty: 1, contractQtyItem: {}, contractReward: 1, contractPenalty: 0.35, randomContractChance: 0.2
+};
+
+let state = null;
+
+function randInt(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+function itemTune(map, item) { return map[item] === undefined ? 1 : map[item]; }
+function pickWeather(pool) {
+  const weights = pool.map(function(key) { return itemTune(TUNE.weatherWeight, key); });
+  let roll = Math.random() * weights.reduce(function(sum, w) { return sum + w; }, 0);
+  for (let i = 0; i < pool.length; i++) {
+    roll -= weights[i];
+    if (roll < 0) return pool[i];
+  }
+  return pick(pool);
+}
+function round1(value) { return Math.round(value * 10) / 10; }
+function round2(value) { return Math.round(value * 100) / 100; }
+function getMonthIdx() { return Math.floor((state.turn - 1) / 2); }
+function absTurn() { return (state.year - 1) * TURNS_PER_YEAR + state.turn; }
+function calendarYear(year, monthIdx) { return 1945 + year + (monthIdx >= 10 ? 1 : 0); }
+function currentCalendarYear() { return calendarYear(state.year, getMonthIdx()); }
+function absTurnLabel(abs) {
+  const year = Math.floor((abs - 1) / TURNS_PER_YEAR) + 1;
+  const turn = (abs - 1) % TURNS_PER_YEAR + 1;
+  const m = Math.floor((turn - 1) / 2);
+  return (turn % 2 === 1 ? '15 ' : 'конца ') + MONTHS_GEN[m] + ' ' + calendarYear(year, m);
+}
+function seasonOfTurn(turn) {
+  if (turn >= 19) return 'winter';
+  if (turn >= 13) return 'autumn';
+  if (turn >= 7) return 'summer';
+  return 'spring';
+}
+function isSeasonStartTurn() { return !!SEASON_BY_START_TURN[state.turn]; }
+
+function newPlot(extra) { return Object.assign({ crop: null, progress: 0, watered: false, fertilized: false }, extra || {}); }
+function newBed() { return newPlot({ weed: 0, greenCuts: 0 }); }
+function emptyGreenhouse() { return { type: null, progress: 0, watered: false, fertilized: false, cucLeft: 0, tomLeft: 0, cucPickedTurn: false, tomPickedTurn: false, age: 0, wetTurns: 0 }; }
+
+function saveGame() { if (state) localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+function resetSave() { if (confirm("Удалить сохранение и начать заново?")) { localStorage.removeItem(SAVE_KEY); location.reload(); } }
+
+function rollExtremeYear() {
+  const r = Math.random() * 100;
+  if (r < 10) return 2;
+  if (r < 37) return 3;
+  if (r < 64) return 4;
+  if (r < 91) return 5;
+  return 6;
+}
+
+function buildWeatherPlan(extremeYear) {
+  const plan = [];
+  for (let y = 1; y <= MAX_YEARS; y++) {
+    const year = {};
+    SEASONS.forEach(function(s) { year[s] = pickWeather((y === 1 ? CALM_WEATHER : NORMAL_WEATHER)[s]); });
+    if (y === extremeYear) Object.assign(year, EXTREME_YEAR_PLAN);
+    else if (y > 1 && Math.random() < TUNE.singleExtremeChance) {
+      const s = pick(SEASONS);
+      year[s] = pickWeather(EXTREME_WEATHER[s]);
+    }
+    plan.push(year);
+  }
+  return plan;
+}
+
+function initGame(regionKey) {
+  const r = REGIONS[regionKey];
+  const extremeYear = rollExtremeYear();
+  state = {
+    version: GAME_VERSION, mungo: { phase: 'none' }, history: [], yearStats: newYearStats(), region: regionKey, regionName: r.name,
+    tempBonus: r.tempBonus, priceRegionMult: r.priceMult, upkeepBase: r.upkeep,
+    year: 1, turn: 1, gameOver: false,
+    extremeYear: extremeYear, weatherPlan: buildWeatherPlan(extremeYear),
+    seasonWeatherKey: null, forecast: null, feeder: 0, eggFrac: 0, books: {},
+    money: r.money, hasElf: r.elf,
+    worker: { hired: false, autoWater: true, autoFert: false },
+    forester: { waiting: 0, wood: 0, mush: 0, opt1: null, opt2: null },
+    hasKneazle: false, hasOven: false, hasCheeseMaker: r.estate, hasCellar: r.estate, hasGreenhouse: r.estate,
+    condition: { house: 100, barn: 100, greenhouse: 100 },
+    currentTemp: 10, currentWind: 4, currentSky: "Ясно",
+    news: [], marketSold: {}, pinned: { inv_wood: true }, activeTab: 'market',
+    contracts: [], contractSeq: 1, reputation: {}, hasNewContract: false,
+    milkSplitToggle: false, seasonPriceStart: {},
+    inv: { wood: r.wood, wheat: 4, hay: 6, mushrooms: 0, mandrake: 0, bakedMilk: 0, cheese: 0, salad: 0, mushroomSoup: 0, pickles: 0, bread: 0, bakedCarrot: 0, stew: 0, chickenPie: 0, applePie: 0, pumpkinPie: 0, shepherdPie: 0 },
+    freshCrop: { potato: 3, carrot: 1, pumpkin: 0, greenOnion: 0, onion: 0, cucumber: 0, tomato: 0, apple: 0 },
+    oldCrop: { potato: 0, carrot: 0, pumpkin: 0, greenOnion: 0, onion: 0, cucumber: 0, tomato: 0, apple: 0 },
+    freshBatches: { milk: [], egg: [], meat: [], chickenMeat: [] },
+    oldAnimal: { egg: 0, meat: 0, chickenMeat: 0 },
+    appleTree: { exists: r.appleTree, chopped: false, ageYears: r.appleTree ? 5 : 0, restingYear: 5, branchSold: false, summerScore: 0 },
+    fields: [newPlot({ unlocked: true }), newPlot({ unlocked: r.estate })],
+    ghPlot: emptyGreenhouse(),
+    beds: Array.from({ length: r.beds }, function() { return newBed(); }),
+    cows: [], chickens: [], animalSeq: 0, livestockSale: { chicks: 0, calves: 0 }, hatchedYear: 0, houseWarned: false, barnWarned: false, ghWarned: false,
+    mail: [], logs: [], incident: "", barnRuined: false, neighborBullYear: 0,
+    stats: { contractsDone: 0, contractsFailed: 0, accioCount: 0 }
+  };
+
+  stockStartingAnimals(r);
+  startSeason('spring');
+  updateWeather();
+  REPORT_ITEMS.forEach(function(k) { state.seasonPriceStart[k] = getPrice(k, false); });
+  state.history.push({ year: 0, worth: toSickles(calcNetWorth()), extreme: [] });
+  turnAnimStart = performance.now();
+  generateContract();
+  showGameUi();
+  log("Март 1946 года. Вы вступили во владение!");
+  showModal("Весна 1946 г.: памятка хозяину", "<p><b>Памятка новичкам:</b><br>" +
+    "1. К октябрю запасите <b>12–15 дров</b> (через лесника) и <b>сено</b>.<br>" +
+    "2. Постройте <b>погреб-ледник</b> (с сыроварней молоко через 3 мес. даёт сыр и топлёное молоко).<br>" +
+    "3. Нажимайте <b>☆</b> на рынке, чтобы следить за ценами.<br>" +
+    "4. Кнопка <b>«Акцио, урожай!»</b> соберёт всё созревшее разом.<br>" +
+    "5. Первый год спокойный, но один из следующих станет <b>годом стихий</b>. Читайте «Вести» и прогнозы!<br>" +
+    "6. Молодняк продают только в <b>апреле–мае и сентябре</b>. Есть петух и бык – весной будет приплод.<br>" +
+    "7. Дом рухнет при <b>0%</b> прочности – это поражение.<br>" +
+    "8. Во вкладке <b>«Книги»</b> лежат советы по игре, читать их или нет – решать тебе.</p>");
+  render();
+}
+
+function applyProfile() {
+  if (!PROFILE.title) return;
+  document.title += ' – ' + PROFILE.title;
+  const badge = '<span class="badge">' + PROFILE.title + '</span>';
+  setHtml('profile-badge', badge);
+  setHtml('start-profile', badge);
+}
+
+function showGameUi() {
+  document.getElementById('start-modal').style.display = 'none';
+  document.getElementById('game-ui').style.display = 'block';
+  document.getElementById('estate-title').innerText = state.regionName;
+}
+
+function weather() { return WEATHER[state.seasonWeatherKey]; }
+
+function startSeason(season) {
+  state.seasonWeatherKey = state.weatherPlan[state.year - 1][season];
+}
+
+function nextSeasonInfo() {
+  const starts = Object.keys(SEASON_BY_START_TURN).map(Number);
+  const upcoming = starts.find(function(s) { return s > state.turn; });
+  if (upcoming) return { turn: upcoming, year: state.year, season: SEASON_BY_START_TURN[upcoming] };
+  return { turn: starts[0] + TURNS_PER_YEAR, year: state.year + 1, season: SEASON_BY_START_TURN[starts[0]] };
+}
+
+function updateForecast() {
+  const next = nextSeasonInfo();
+  const turnsLeft = next.turn - state.turn;
+  if (next.year > MAX_YEARS || turnsLeft > FORECAST_FIRST_TURNS_LEFT) { state.forecast = null; return; }
+  const accuracyKey = FORECAST_ACCURACY_KEYS[turnsLeft];
+  if (!accuracyKey) return;
+  const actualKey = state.weatherPlan[next.year - 1][next.season];
+  let forecastKey = actualKey;
+  if (Math.random() >= TUNE[accuracyKey]) {
+    const pool = (next.year === 1 ? CALM_WEATHER : NORMAL_WEATHER)[next.season].filter(function(k) { return k !== actualKey; });
+    if (pool.length > 0) forecastKey = pick(pool);
+  }
+  state.forecast = { season: next.season, key: forecastKey, percent: Math.round(TUNE[accuracyKey] * 100) };
+}
+
+function updateWeather() {
+  const m = getMonthIdx();
+  const w = weather();
+  const monthMod = m === 8 ? -4 : (m === 0 ? -3 : 0);
+  state.currentTemp = w.t + state.tempBonus + monthMod + randInt(-2, 2);
+  state.currentWind = Math.max(1, w.wind + randInt(-2, 2));
+  state.currentSky = skyFor(w);
+}
+
+function skyFor(w) {
+  if (w.storm) return "Ураган и ливень";
+  if (w.flood) return "Половодье и ливни";
+  if (w.dry === 2) return "Пекло, ни облачка";
+  if (w.snow && state.currentTemp <= 0) return "Снегопад";
+  if (w.rain && state.currentTemp > 0) return "Дождь";
+  if (w.dry === 1) return "Жара";
+  if (w.bad || Math.random() < 0.35) return "Пасмурно";
+  return "Ясно";
+}
+
+function isRaining() { return !!weather().rain && state.currentTemp > 0; }
+function isHeatingSeason() { const m = getMonthIdx(); return ((m >= 7 || m <= 1) && state.currentTemp < 10) || state.currentTemp <= 0; }
+function getHeatingWoodNeed() {
+  if (!isHeatingSeason()) return 0;
+  const need = state.currentTemp <= -14 ? 3 : (state.currentTemp <= 0 ? 2 : 1);
+  return need + (state.condition.house < 40 ? 1 : 0);
+}
+const EARLY_STALL_MONTH = 6;
+const EARLY_STALL_TEMP = 5;
+function isStallSeason() {
+  const m = getMonthIdx();
+  return m >= 7 || m <= 2 || (m === EARLY_STALL_MONTH && state.currentTemp <= EARLY_STALL_TEMP);
+}
+function getFertMult() {
+  if (state.currentTemp <= -15 || weather().extreme) return 3;
+  if (weather().bad) return 2;
+  return 1;
+}
+function getFertCost(baseS) { return baseS * getFertMult() * KNUTS_PER_SICKLE; }
+
+function newsProduct(getter) {
+  return state.news.reduce(function(m, n) { return m * (getter(NEWS_BY_ID[n.id]) || 1); }, 1);
+}
+function hasNewsFlag(flag) { return state.news.some(function(n) { return !!NEWS_BY_ID[n.id][flag]; }); }
+function hasRisk(risk) { return state.news.some(function(n) { return NEWS_BY_ID[n.id].risk === risk; }); }
+function isFreshable(item) { return SEASONAL_CROPS.includes(item) || ANIMAL_ITEMS.includes(item) || item === 'milk'; }
+
+function getPrice(item, isOld, monthShift) {
+  const base = BASE_PRICES[item][(getMonthIdx() + (monthShift || 0)) % 12];
+  const sold = state.marketSold[item] || 0;
+  const satStep = (item === 'egg' || item === 'milk') ? 0.05 : 0.12;
+  const satMult = Math.max(0.5, 1 - Math.floor(sold / 10) * satStep);
+  const newsMult = newsProduct(function(d) { return d.mult && d.mult[item]; }) * pixiePriceMult();
+  const weatherMult = (weather().mult || {})[item] || 1;
+  const coldMult = (item === 'wood' && state.currentTemp <= -14) ? 1.8 : 1;
+  let price = base * TUNE.priceAll * itemTune(TUNE.price, item) * state.priceRegionMult * satMult * newsMult * weatherMult * coldMult;
+  if (isOld) price = Math.round(price) * 0.55 * newsProduct(function(d) { return d.oldMult; });
+  else if (isFreshable(item)) price *= newsProduct(function(d) { return d.freshMult; });
+  return Math.max(10, Math.round(price));
+}
+
+function countFreshBatch(key) { return state.freshBatches[key].reduce(function(s, b) { return s + b.qty; }, 0); }
+function addFreshBatch(key, qty) { if (qty > 0) state.freshBatches[key].push({ qty: qty, life: 6 }); }
+function consumeFreshBatch(key, need) {
+  let rem = need;
+  const batches = state.freshBatches[key];
+  for (let i = 0; i < batches.length && rem > 0; i++) {
+    const taken = Math.min(batches[i].qty, rem);
+    batches[i].qty -= taken;
+    rem -= taken;
+  }
+  state.freshBatches[key] = batches.filter(function(b) { return b.qty > 0; });
+}
+
+function getTotalIng(ik) {
+  if (ik === 'milk') return state.inv.bakedMilk + countFreshBatch('milk');
+  if (ANIMAL_ITEMS.includes(ik)) return state.oldAnimal[ik] + countFreshBatch(ik);
+  if (SEASONAL_CROPS.includes(ik)) return state.oldCrop[ik] + state.freshCrop[ik];
+  return state.inv[ik] || 0;
+}
+function getFreshIng(ik) {
+  if (ik === 'milk' || ANIMAL_ITEMS.includes(ik)) return countFreshBatch(ik);
+  if (SEASONAL_CROPS.includes(ik)) return state.freshCrop[ik];
+  return state.inv[ik] || 0;
+}
+function consumeIngForKitchen(ik, need) {
+  let rem = need;
+  if (ik === 'milk') {
+    const fromBaked = Math.min(state.inv.bakedMilk, rem);
+    state.inv.bakedMilk -= fromBaked; rem -= fromBaked;
+    if (rem > 0) consumeFreshBatch('milk', rem);
+  } else if (ANIMAL_ITEMS.includes(ik)) {
+    const fromOld = Math.min(state.oldAnimal[ik], rem);
+    state.oldAnimal[ik] -= fromOld; rem -= fromOld;
+    if (rem > 0) consumeFreshBatch(ik, rem);
+  } else if (SEASONAL_CROPS.includes(ik)) {
+    const fromOld = Math.min(state.oldCrop[ik], rem);
+    state.oldCrop[ik] -= fromOld; rem -= fromOld;
+    if (rem > 0) state.freshCrop[ik] -= rem;
+  } else state.inv[ik] -= rem;
+}
+function consumeFreshOnly(ik, need) {
+  if (ik === 'milk' || ANIMAL_ITEMS.includes(ik)) consumeFreshBatch(ik, need);
+  else if (SEASONAL_CROPS.includes(ik)) state.freshCrop[ik] -= need;
+  else state.inv[ik] -= need;
+}
+
+function calcNetWorth() {
+  let total = state.money;
+  Object.keys(state.inv).forEach(function(k) { total += state.inv[k] * getPrice(k, false); });
+  SEASONAL_CROPS.forEach(function(k) { total += state.freshCrop[k] * getPrice(k, false) + state.oldCrop[k] * getPrice(k, true); });
+  total += countFreshBatch('milk') * getPrice('milk', false);
+  ANIMAL_ITEMS.forEach(function(k) { total += countFreshBatch(k) * getPrice(k, false) + state.oldAnimal[k] * getPrice(k, true); });
+  state.cows.forEach(function(c) { total += isAdult(c) ? 2400 : 1300; });
+  state.chickens.forEach(function(c) { total += isAdult(c) ? 230 : 120; });
+  return total;
+}
+
+function showModal(title, html, buttons) {
+  state.mail.push({ title: title, html: html, buttons: buttons || '<button class="btn-next" onclick="closeModal()">Понятно</button>' });
+  displayMail();
+}
+function displayMail() {
+  const box = document.getElementById('letter-modal');
+  const letter = state && state.mail[0];
+  if (!letter) { box.style.display = 'none'; return; }
+  document.getElementById('l-title').innerText = letter.title;
+  document.getElementById('l-text').innerHTML = letter.html;
+  document.getElementById('l-actions').innerHTML = letter.buttons;
+  box.style.display = 'flex';
+}
+function closeModal() { state.mail.shift(); displayMail(); render(); }
+
+function log(msg) {
+  state.logs.unshift('[' + currentCalendarYear() + ', ' + MONTHS[getMonthIdx()] + '] ' + msg);
+  if (state.logs.length > MAX_LOG_LINES) state.logs.length = MAX_LOG_LINES;
+}
+
+function showVersionError() {
+  document.getElementById('l-title').innerText = "Сохранение от другой версии";
+  document.getElementById('l-text').innerHTML = "<p>Это сохранение создано в более ранней версии игры и не подходит к версии " + GAME_VERSION + ".</p>";
+  document.getElementById('l-actions').innerHTML = '<button class="btn-next" onclick="restartInNewVersion()">Начать заново в новой версии</button>';
+  document.getElementById('letter-modal').style.display = 'flex';
+}
+function restartInNewVersion() {
+  localStorage.removeItem(SAVE_KEY);
+  localStorage.removeItem(LEGACY_SAVE_KEY);
+  document.getElementById('letter-modal').style.display = 'none';
+}
+
+function loadGame() {
+  const saved = localStorage.getItem(SAVE_KEY);
+  if (!saved) { if (localStorage.getItem(LEGACY_SAVE_KEY)) showVersionError(); return; }
+  try { state = JSON.parse(saved); } catch { localStorage.removeItem(SAVE_KEY); state = null; return; }
+  if (!state || state.version !== GAME_VERSION) { state = null; showVersionError(); return; }
+  state.feeder = state.feeder || 0;
+  state.mungo = state.mungo || { phase: 'none' };
+  state.history = state.history || [];
+  state.yearStats = state.yearStats || newYearStats();
+  state.regionName = REGIONS[state.region].name;
+  state.eggFrac = state.eggFrac || 0;
+  state.books = state.books || {};
+  state.forecast = state.forecast || null;
+  showGameUi();
+  log("Сохранение загружено.");
+  displayMail();
+  render();
+}
+
+window.onload = function() {
+  applyProfile();
+  if (useSprites()) loadSprites();
+  setupCanvasEvents();
+  turnAnimStart = performance.now();
+  loadGame();
+  requestAnimationFrame(animationFrame);
+};
+
+function reputationOf(client) { return state.reputation[client] || 0; }
+function repStars(client) { const r = reputationOf(client); return '★'.repeat(r) + '☆'.repeat(MAX_REPUTATION - r); }
+function avgBasePrice(item) { const p = BASE_PRICES[item]; return p.reduce(function(s, v) { return s + v; }, 0) / p.length; }
+function yearScale() { return 1 + 0.3 * (state.year - 1); }
+function baseContractQty(item) {
+  if (item === 'mandrake' || item === 'meat' || DISH_IDS.includes(item)) return 2;
+  if (item === 'cheese') return 3;
+  return 5;
+}
+function scaledQty(item, factor) {
+  const base = baseContractQty(item) * itemTune(TUNE.contractQtyItem, item) * TUNE.contractQty;
+  return Math.max(1, Math.round(base * yearScale() * (factor || 1)));
+}
+function itemsText(items) { return Object.keys(items).map(function(k) { return ITEM_NAMES[k] + ' ×' + items[k]; }).join(', '); }
+
+function canOfferItem(item) {
+  const m = getMonthIdx();
+  const inStock = getTotalIng(item) > 0;
+  if (item === 'apple') return state.appleTree.exists && state.appleTree.ageYears >= 1 && ((m >= 3 && m <= 6) || inStock);
+  if (item === 'cucumber' || item === 'tomato') return state.hasGreenhouse && (m <= 5 || inStock);
+  if (item === 'mandrake') return state.hasGreenhouse;
+  if (item === 'cheese') return state.hasCheeseMaker && state.hasCellar && state.cows.length > 0;
+  if (item === 'milk' || item === 'meat') return state.cows.length > 0;
+  if (item === 'egg' || item === 'chickenMeat') return state.chickens.length > 0;
+  if (item === 'pumpkin' || item === 'greenOnion') return m <= 7 || inStock;
+  return true;
+}
+
+function generateContract() {
+  if (state.contracts.length >= MAX_CONTRACTS || hasNewsFlag('noContracts') || turnsUntilEnd() < 4) return;
+  const busy = state.contracts.map(function(c) { return c.client; });
+  const options = [];
+  CLIENTS.forEach(function(c) {
+    if (busy.includes(c.name) || (c.name === MUNGO_CLIENT && isMungoQuarantined())) return;
+    c.wants.forEach(function(w) { if (w[1] <= state.year && canOfferItem(w[0])) options.push({ client: c, item: w[0] }); });
+  });
+  if (options.length === 0) return;
+
+  const choice = pick(options);
+  const items = {};
+  items[choice.item] = scaledQty(choice.item);
+  const extras = choice.client.wants.filter(function(w) { return w[0] !== choice.item && w[1] <= state.year && canOfferItem(w[0]); });
+  const combo = state.year >= 3 && extras.length > 0 && Math.random() < 0.3;
+  if (combo) { const extra = pick(extras)[0]; items[extra] = scaledQty(extra, 0.6); }
+
+  const urgentQty = Math.max(1, Math.round(items[choice.item] * 0.6));
+  const urgent = !combo && Math.random() < 0.25 && getTotalIng(choice.item) * 2 >= urgentQty;
+  if (urgent) items[choice.item] = urgentQty;
+
+  const keys = Object.keys(items);
+  const fresh = state.year >= 2 && keys.every(isFreshable) && Math.random() < 0.25;
+  const hasDish = keys.some(function(k) { return DISH_IDS.includes(k); });
+  const turns = urgent ? randInt(3, 4) : randInt(6, 11) + (hasDish ? 2 : 0) + (combo ? 2 : 0);
+  const advance = !urgent && reputationOf(choice.client.name) >= 2 && Math.random() < 0.5;
+  addContract(createContract(choice.client.name, items, { urgent: urgent, fresh: fresh, combo: combo, turns: turns, advance: advance }));
+}
+
+function createContract(client, items, opts) {
+  const value = Object.keys(items).reduce(function(s, k) { return s + items[k] * avgBasePrice(k); }, 0) * state.priceRegionMult;
+  let mult = (1.3 + 0.05 * state.year + 0.08 * reputationOf(client)) * TUNE.contractReward;
+  if (opts.urgent) mult *= 1.5;
+  if (opts.fresh) mult *= 1.2;
+  if (opts.special) mult *= 1.2;
+  const reward = Math.round(value * mult);
+  const now = absTurn();
+  const turns = Math.min(opts.turns, turnsUntilEnd());
+  return {
+    id: state.contractSeq++, client: client, items: items, reward: reward,
+    penalty: Math.round(reward * TUNE.contractPenalty), advance: opts.advance ? Math.round(reward * 0.25) : 0,
+    urgent: !!opts.urgent, fresh: !!opts.fresh, combo: !!opts.combo, special: !!opts.special, accepted: false,
+    dueAbs: now + turns, offerUntil: now + Math.min(OFFER_TURNS, turns - 1)
+  };
+}
+
+function turnsUntilEnd() { return MAX_YEARS * TURNS_PER_YEAR - absTurn(); }
+
+function addContract(c) {
+  state.contracts.push(c);
+  state.hasNewContract = true;
+  log("📜 Новый заказ: " + c.client + " – " + itemsText(c.items) + ".");
+}
+
+function findContract(id) { return state.contracts.find(function(c) { return c.id === id; }); }
+function removeContract(id) { state.contracts = state.contracts.filter(function(c) { return c.id !== id; }); }
+function contractHave(c, item) { return c.fresh ? getFreshIng(item) : getTotalIng(item); }
+const CROP_CONTRACT_ITEMS = SEASONAL_CROPS.concat(['wheat', 'mandrake']);
+function needsCrops(c) { return Object.keys(c.items).some(function(k) { return CROP_CONTRACT_ITEMS.includes(k); }); }
+function canFulfill(c) { return Object.keys(c.items).every(function(k) { return contractHave(c, k) >= c.items[k]; }); }
+
+function acceptContract(id) {
+  const c = findContract(id);
+  if (!c || c.accepted) return;
+  c.accepted = true;
+  if (c.advance) state.money += c.advance;
+  log("Контракт принят: " + c.client + " (" + itemsText(c.items) + ", до " + absTurnLabel(c.dueAbs) + ")" + (c.advance ? ", аванс " + fmtSK(c.advance) : "") + ".");
+  render();
+}
+
+function declineContract(id) {
+  const c = findContract(id);
+  if (!c || c.accepted) return;
+  removeContract(id);
+  log("Вы отказались от заказа: " + c.client + ".");
+  render();
+}
+
+function fulfillContract(id) {
+  const c = findContract(id);
+  if (!c || !c.accepted || !canFulfill(c)) return;
+  Object.keys(c.items).forEach(function(k) {
+    if (c.fresh) consumeFreshOnly(k, c.items[k]);
+    else consumeIngForKitchen(k, c.items[k]);
+  });
+  const payment = c.reward - c.advance;
+  state.money += payment;
+  state.reputation[c.client] = Math.min(MAX_REPUTATION, reputationOf(c.client) + 1);
+  state.stats.contractsDone++;
+  state.yearStats.done++;
+  removeContract(id);
+  log("✅ КОНТРАКТ ВЫПОЛНЕН! " + c.client + " выплатил " + fmtSK(payment) + (c.advance ? " (аванс получен раньше)" : "") + ". Репутация растёт!");
+  render();
+}
+
+function checkContracts() {
+  const now = absTurn();
+  state.contracts.slice().forEach(function(c) {
+    if (!c.accepted && now > c.offerUntil) {
+      removeContract(c.id);
+      log("Заказ (" + c.client + ") ушёл к конкурентам.");
+      return;
+    }
+    if (!c.accepted || now <= c.dueAbs) return;
+    if (!canFulfill(c) && needsCrops(c) && harvestAllRipe() > 0) log("✨ Срок контракта (" + c.client + ") вышел: созревший урожай собран в последний момент.");
+    if (canFulfill(c)) { fulfillContract(c.id); return; }
+    const loss = c.penalty + c.advance;
+    state.money -= loss;
+    state.reputation[c.client] = Math.max(0, reputationOf(c.client) - 2);
+    state.stats.contractsFailed++;
+    state.yearStats.failed++;
+    state.yearStats.penalty += loss;
+    removeContract(c.id);
+    log("⚠️ КОНТРАКТ ПРОВАЛЕН! " + c.client + ": неустойка" + (c.advance ? " и возврат аванса" : "") + " " + fmtSK(loss) + ".");
+  });
+}
+
+function pickNews() {
+  const active = state.news.map(function(n) { return n.id; });
+  const m = getMonthIdx();
+  const pool = NEWS.filter(function(n) {
+    return !active.includes(n.id) && (n.minYear || 1) <= state.year && (!n.months || n.months.includes(m));
+  });
+  return pool.length > 0 ? pick(pool) : NEWS_BY_ID.calm;
+}
+
+function newsEntry(def) {
+  if (def.id !== 'pixies') return { id: def.id, turnsLeft: def.turns };
+  return { id: def.id, turnsLeft: randInt(PIXIE_MIN_TURNS, PIXIE_MAX_TURNS), priceMult: pick(PIXIE_PRICE_MULTS) };
+}
+
+function startNews(def) {
+  if (def.id !== 'calm') state.news.push(newsEntry(def));
+  log("📰 " + def.title + ": " + def.text);
+  if (def.id === 'pixies') applyPixies();
+  if (def.contract && state.contracts.length < MAX_CONTRACTS && turnsUntilEnd() >= 4) {
+    const items = {};
+    Object.keys(def.contract.items).forEach(function(k) { items[k] = scaledQty(k, def.contract.items[k]); });
+    addContract(createContract(def.contract.client, items, { turns: def.turns + 3, special: true }));
+  }
+  return def;
+}
+
+function tickNews() {
+  state.news.forEach(function(n) { n.turnsLeft--; });
+  state.news.filter(function(n) { return n.turnsLeft <= 0; }).forEach(function(n) { log("📰 Новость устарела: " + NEWS_BY_ID[n.id].title + "."); });
+  state.news = state.news.filter(function(n) { return n.turnsLeft > 0; });
+}
+
+function multText(mult) {
+  return Object.keys(mult || {}).map(function(k) {
+    const pct = Math.round((mult[k] - 1) * 100);
+    return ITEM_NAMES[k] + ' ' + (pct > 0 ? '+' : '') + pct + '%';
+  });
+}
+
+function newsEffectsText(def) {
+  const parts = multText(def.mult);
+  if (def.risk === 'gnomes') parts.push('гномы портят грядки');
+  if (def.risk === 'foxes') parts.push('лисы таскают кур');
+  if (def.upkeep) parts.push('содержание +' + Math.round((def.upkeep - 1) * 100) + '%');
+  if (def.noContracts) parts.push('нет новых заказов');
+  if (def.oldMult) parts.push('лежалый товар -20%, свежий +10%');
+  if (def.contract) parts.push('особый заказ во вкладке «Контракты»');
+  if (def.id === 'pixies') parts.push(pixieEffectsText());
+  return parts.length ? parts.join(', ') : 'без последствий';
+}
+
+function applyNewsRisks() {
+  if (hasRisk('gnomes')) {
+    const roll = function() { return Math.random(); };
+    const bitten = state.beds.filter(function(b) {
+      if (!b.crop) return false;
+      const r = roll();
+      if (r < (state.hasKneazle ? 0.08 : 0.2)) return true;
+      if (state.hasKneazle && r < 0.2) state.yearStats.gnomes++;
+      return false;
+    });
+    bitten.forEach(function(b) { b.progress = Math.max(0, round1(b.progress - 1)); });
+    if (bitten.length) log("Садовые гномы подрыли грядки (" + bitten.length + " шт.) – рост откатился!");
+  }
+  if (hasRisk('foxes') && state.chickens.length > 0) {
+    const roll = Math.random();
+    const lost = roll < (state.hasKneazle ? 0.05 : 0.25);
+    if (lost) {
+      state.chickens.pop();
+      log(state.hasKneazle ? "🦊 Лиса утащила курицу! Даже кот-жмыр не смог защитить двор." : "🦊 Лиса утащила курицу! Кот-жмыр уберёг бы двор.");
+    } else if (state.hasKneazle && roll < 0.25) {
+      state.yearStats.foxes++;
+      log("🐈 Кот-жмыр отогнал лису от курятника.");
+    }
+  }
+}
+
+function applyPixies() {
+  const targets = PIXIE_TARGETS.filter(function(k) { return state.inv[k] > 0; });
+  if (state.hasKneazle) { state.yearStats.pixies++; state.incident = "🐈 Кот-жмыр спас ваш склад от пикси! Налёту подверглись соседи."; }
+  else if (targets.length === 0) state.incident = "Пикси перевернули амбар вверх дном, но поживиться было нечем.";
+  else {
+    const k = pick(targets);
+    const lost = Math.min(state.inv[k], randInt(1, 3));
+    state.inv[k] -= lost;
+    state.incident = "Пикси растащили со склада: " + ITEM_NAMES[k] + " ×" + lost + ".";
+  }
+  log(state.incident);
+}
+
+function pixiePriceMult() {
+  return state.news.reduce(function(m, n) { return m * (n.priceMult || 1); }, 1);
+}
+
+function pixieEffectsText() {
+  const entry = state.news.find(function(n) { return n.id === 'pixies'; });
+  const prices = entry ? " Все цены +" + Math.round((entry.priceMult - 1) * 100) + "% ещё ходов: " + entry.turnsLeft + "." : "";
+  return state.incident + prices;
+}
+
+function buildSeasonReport(newsDef) {
+  let bestItem = ITEM_NAMES.wheat;
+  let bestPct = 0;
+  REPORT_ITEMS.forEach(function(k) {
+    const startP = state.seasonPriceStart[k] || getPrice(k, false);
+    const endP = getPrice(k, false);
+    const pct = Math.round(((endP - startP) / startP) * 100);
+    if (pct > bestPct) { bestPct = pct; bestItem = ITEM_NAMES[k]; }
+    state.seasonPriceStart[k] = endP;
+  });
+  const trendLine = bestPct > 5 ? "Главный скачок цен за квартал: <b>" + bestItem + " (+" + bestPct + "%)</b>." : "Цены на базовые продукты оставались ровными.";
+  return "<p>• " + trendLine + "</p>" +
+    "<p>• <b>Вести с островов: " + newsDef.title + ".</b> " + newsDef.text + " <i>(" + newsEffectsText(newsDef) + ")</i></p>";
+}
+
+function render() {
+  if (!state) return;
+  const mIdx = getMonthIdx();
+  renderHeader(mIdx);
+  renderBuildings();
+  renderAppleZone();
+  renderFields();
+  renderGreenhouse(mIdx);
+  renderBeds();
+  renderTabs();
+  renderContracts();
+  renderNews();
+  renderBooks();
+  renderMarket();
+  renderAnimals();
+  renderKitchen();
+  renderLog();
+  saveGame();
+}
+
+function setHtml(id, html) { document.getElementById(id).innerHTML = html; }
+function badge(text, warn) { return '<span class="badge' + (warn ? ' badge-warn' : '') + '">' + text + '</span>'; }
+function moneyButton(onclick, cost, label, extraDisabled) {
+  return '<button onclick="' + onclick + '"' + (state.money < cost || extraDisabled ? ' disabled' : '') + '>' + label + '</button>';
+}
+function waterButton(onclick, plot, openAir) {
+  const label = getWaterLabel(plot, openAir);
+  return '<button onclick="' + onclick + '"' + (label ? ' disabled' : '') + '>' + (label || 'Полить') + '</button>';
+}
+function fertButton(onclick, plot, cost) {
+  return '<button onclick="' + onclick + '"' + (plot.fertilized || state.money < cost ? ' disabled' : '') + '>' + (plot.fertilized ? 'Навоз ✓' : 'Навоз (' + fmtSK(cost) + ')') + '</button>';
+}
+function getWaterLabel(plot, openAir) {
+  if (plot.watered) return "Полито ✓";
+  if (openAir && isRaining()) return "Полито дождём ✓";
+  if (state.hasElf || (state.worker.hired && state.worker.autoWater)) return "Полито помощником ✓";
+  return "";
+}
+
+function weatherWarnings() {
+  const w = weather();
+  const list = [];
+  if (w.storm) list.push('🌪 Ураган: крыши и посадки под угрозой');
+  if (w.flood) list.push('🌊 Половодье: посадки может смыть');
+  if (w.dry === 2) list.push('☀ Засуха: посадки сохнут даже с поливом');
+  if (w.dry === 1) list.push('☀ Жара: без полива рост медленнее');
+  if (state.currentTemp < -2) list.push('❄ Мороз губит открытые посадки');
+  return list;
+}
+
+function renderHeader(mIdx) {
+  const w = weather();
+  const half = state.turn % 2 === 1 ? "1-я пол." : "2-я пол.";
+  const windDesc = state.currentWind >= 20 ? "Шторм!" : (state.currentWind >= 12 ? "Сильный" : "Слабый");
+  const badges = [
+    badge(currentCalendarYear() + ' г. (год ' + state.year + '/' + MAX_YEARS + ') | ' + MONTHS[mIdx] + ' (' + half + ')'),
+    badge('Погода сезона: ' + w.name, w.extreme),
+    badge(state.currentTemp + '°C | ' + state.currentSky + ' | Ветер: ' + state.currentWind + ' м/с (' + windDesc + ')')
+  ];
+  const feedText = feedNeedText();
+  if (feedText) badges.push(badge('🌾 Корм за ход: ' + feedText));
+  const heat = getHeatingWoodNeed();
+  if (heat > 0) badges.push(badge('🔥 Отопление: ' + heat + ' дров/ход', true));
+  const fert = getFertMult();
+  if (fert > 1) badges.push(badge('Навоз ×' + fert + (fert === 3 ? ' (стихия)' : ' (непогода)'), true));
+  weatherWarnings().forEach(function(t) { badges.push(badge(t, true)); });
+  if (hayShortage() > 0) badges.push(badge('🌾 Сена не хватит на ' + HAY_WARN_TURNS + ' хода', true));
+  setHtml('weather-badges', badges.join(''));
+  setHtml('wallet-display', fmtSK(state.money));
+  const worth = calcNetWorth();
+  document.getElementById('net-worth').innerText = Math.round(worth / KNUTS_PER_SICKLE) + ' S (~' + (worth / KNUTS_PER_GALLEON).toFixed(1) + ' G)';
+  const targets = countAccioTargets();
+  const accio = document.getElementById('accio-btn');
+  accio.disabled = targets === 0 || state.gameOver;
+  const onlyHay = targets > 0 && targets === weedPlots().filter(hasWeed).length;
+  accio.innerText = (onlyHay ? '✨ Акцио, сено!' : '✨ Акцио, урожай!') + (targets ? ' (' + targets + ')' : '');
+  document.getElementById('next-btn').disabled = state.gameOver;
+  document.getElementById('gfx-btn').innerText = 'Графика: ' + (useSprites() ? 'спрайты' : 'пиксели');
+}
+
+function buildingButton(type, owned, label, ownedLabel) {
+  return owned ? badge(ownedLabel) : moneyButton("buyBuilding('" + type + "')", BUILDINGS[type].cost, label);
+}
+
+function repairCost(type) {
+  const missing = 100 - state.condition[type];
+  return Math.ceil(missing * REPAIR_RATES[type] * (weather().storm ? STORM_REPAIR_MULT : 1));
+}
+
+function buildingStatus(type) {
+  const label = BUILDING_LABELS[type];
+  if (type === 'barn' && state.barnRuined) {
+    return label + ' <b class="down">разрушен</b> ' + moneyButton('rebuildBarn()', BARN_REBUILD_COST, 'Отстроить заново (70 S)');
+  }
+  const cost = repairCost(type);
+  return label + ' <b>' + state.condition[type] + '%</b> ' +
+    (cost > 0 ? moneyButton("repairBuilding('" + type + "')", cost, 'Починить (' + fmtSK(cost) + ')') : '<span class="up">✓</span>');
+}
+
+function renderBuildings() {
+  const types = ['house', 'barn'].concat(state.hasGreenhouse ? ['greenhouse'] : []);
+  setHtml('buildings-bar', '<div>' + types.map(buildingStatus).join(' | ') + '</div>' +
+    '<div style="margin-top:4px;">' +
+    buildingButton('cellar', state.hasCellar, 'Погреб-ледник (45 S)', 'Погреб-ледник ✓') +
+    buildingButton('oven', state.hasOven, 'Печь (65 S)', 'Печь ✓') +
+    buildingButton('cheese', state.hasCheeseMaker, 'Сыроварня (40 S)', 'Сыроварня ✓') +
+    buildingButton('kneazle', state.hasKneazle, 'Кот-жмыр (30 S)', 'Жмыр ✓') + '</div>');
+}
+
+function renderAppleZone() {
+  const tree = state.appleTree;
+  if (!tree.exists) {
+    setHtml('apple-zone', '<div class="zone-title"><span>Садовый участок (пусто)</span>' + moneyButton('buyAppleTree()', 1450, 'Посадить яблоню (50 S)') + '</div><div>Первый год саженец приживается без урожая.</div>');
+    return;
+  }
+  const resting = state.year === tree.restingYear;
+  const status = tree.ageYears < 1 ? "Саженец приживается (плоды со 2-го года)" : (resting ? "Плановый отдых (раз в 5 лет – мало яблок)" : "Готова к плодоношению осенью");
+  const showChop = isHeatingSeason() && state.inv.wood <= 3;
+  setHtml('apple-zone', '<div class="zone-title"><span>🌳 Яблоня во дворе</span>' +
+    (showChop ? '<button class="btn-danger" onclick="chopAppleTree()">Срубить на дрова (+15 дров)</button>' : '<span>Урожай в сентябре</span>') +
+    '</div><div>Статус: ' + status + ' | Тёплых ходов летом: ' + tree.summerScore + '</div>');
+}
+
+function renderFields() {
+  const fertCost = getFertCost(4);
+  setHtml('fields-zone', state.fields.map(function(fld, i) {
+    const head = '<div class="zone-box"><div class="zone-title"><span>🌾 Большое поле №' + (i + 1) + '</span>';
+    if (!fld.unlocked) return head + moneyButton('unlockField2()', 1595, 'Распахать 2-е поле (55 S)') + '</div><div>Дополнительное поле для пшеницы и картофеля.</div></div>';
+    if (!fld.crop) {
+      const mow = hasWeed(fld) ? '<button onclick="mowField(' + i + ')">Скосить (+' + WEED_HAY + ' сена)</button>' : '';
+      if (state.currentTemp < 4) return head + '<span class="cold">Холодно (&lt;4°C)</span></div>' + mow + '</div>';
+      return head + '<span>' + (fld.weed >= 1 ? 'Выросла трава' : 'Свободно') + '</span></div>' + mow +
+        moneyButton('plantField(' + i + ", 'wheat')", 145, 'Пшеница (5 S → ' + TUNE.fieldYield + ' зерна + 4 сена)') +
+        moneyButton('plantField(' + i + ", 'potato')", 203, 'Картофель (7 S → ' + TUNE.fieldYield + ' шт. + 2 сена)') + '</div>';
+    }
+    const ready = fld.progress >= 5;
+    const body = head + '<span>' + (fld.crop === 'wheat' ? 'Пшеница' : 'Картофель') + ': ' + (ready ? 'Созрело!' : 'рост ' + fld.progress + '/5') + '</span></div>';
+    if (ready) return body + '<button class="btn-next btn-small" onclick="harvestField(' + i + ')">Убрать поле</button></div>';
+    return body + waterButton('waterField(' + i + ')', fld, true) + fertButton('fertField(' + i + ')', fld, fertCost) + '</div>';
+  }).join(''));
+}
+
+function renderGreenhouse(mIdx) {
+  const gp = state.ghPlot;
+  const fertCost = getFertCost(4);
+  let html;
+  if (!state.hasGreenhouse) {
+    html = '<div class="zone-title"><span>🏡 Стеклянная теплица</span>' + moneyButton("buyBuilding('gh')", BUILDINGS.gh.cost, 'Построить теплицу (80 S)', isRuinOccupied()) + '</div><div>Огурцы и помидоры летом, мандрагора зимой.' +
+      (hasRuinSite() ? ' На месте старой теплицы остались грядки 9 и 10: пока на них растёт урожай, строить нельзя.' : '') + '</div>';
+  } else if (!gp.type) {
+    html = '<div class="zone-title"><span>🏡 Теплица (свободна)</span><span>Сезонный посев</span></div>' +
+      moneyButton("plantGh('veggies')", 261, 'Огурцы + помидоры (9 S, только март–май)', mIdx > 2) +
+      moneyButton("plantGh('mandrake')", 638, 'Мандрагора (22 S, только сентябрь–февраль)', mIdx < 6);
+  } else if (gp.type === 'veggies') {
+    html = '<div class="zone-title"><span>🏡 Теплица: огурцы (' + gp.cucLeft + '/6) и помидоры (' + gp.tomLeft + '/6)</span><span>Рост ' + gp.progress + '/3</span></div>' +
+      (canPickCucumber() ? '<button class="btn-green" onclick="pickGhVeg(\'cucumber\')">Собрать огурцы (+' + ghHarvestAmount(gp) + ')</button> ' : '') +
+      (canPickTomato() ? '<button class="btn-tomato" onclick="pickGhVeg(\'tomato\')">Собрать помидоры (+' + ghHarvestAmount(gp) + ')</button> ' : '') +
+      waterButton('waterGh()', gp, false) + fertButton('fertGh()', gp, fertCost) +
+      (canClearVeggies() ? '<button onclick="clearGhToHay()">Убрать кусты (+2 сена)</button>' : '') + ghYieldHint(gp);
+  } else {
+    const ready = isMandrakeReady();
+    html = '<div class="zone-title"><span>🏡 Теплица: мандрагора</span><span>' + (ready ? 'Готова!' : 'Рост ' + gp.progress + '/6') + '</span></div>' +
+      (ready ? '<button class="btn-next btn-small" onclick="harvestGh()">Выкопать мандрагору</button>' : waterButton('waterGh()', gp, false) + fertButton('fertGh()', gp, fertCost)) + ghYieldHint(gp);
+  }
+  if (state.hasGreenhouse && state.condition.greenhouse < 40) html += '<div class="down">Стёкла побиты – растениям холодно, почините теплицу!</div>';
+  setHtml('greenhouse-zone', html);
+}
+
+function renderBeds() {
+  const bedCount = normalBeds().length;
+  const bedsText = ' [' + bedCount + '/' + MAX_BEDS + ']';
+  setHtml('buy-bed-btn', bedCount < MAX_BEDS ? moneyButton('buyNewBed()', BED_PRICE, '+ Вспахать грядку (30 S)' + bedsText) : '<span class="muted">Макс. грядок' + bedsText + '</span>');
+  const fertCost = getFertCost(2);
+  setHtml('beds-container', state.beds.map(function(b, i) {
+    let h = '<div class="zone-box bed-box"><div class="zone-title"><span>' + (bedLabel(i) + (b.ruin ? ' (на месте теплицы)' : '')) + '</span>';
+    if (!b.crop) {
+      h += '<span>' + (b.weed >= 1 ? 'Выросла трава' : 'Пусто') + '</span></div>';
+      if (hasWeed(b)) h += '<button onclick="mowBed(' + i + ')">Скосить (+' + WEED_HAY + ' сена)</button>';
+      if (state.currentTemp < 4) return h + '<div class="cold">Холодно (&lt;4°C)</div></div>';
+      return h + BED_CROPS.map(function(c) { return moneyButton('plantBed(' + i + ", '" + c.id + "')", c.cost, c.label); }).join('') + '</div>';
+    }
+    const max = bedMaxSteps(b);
+    const ready = b.progress >= max;
+    h += '<span>' + BED_CROP_NAMES[b.crop] + ' (' + b.progress + '/' + max + ')</span></div>';
+    if (canCutGreenOnion(b)) h += '<button class="btn-green" onclick="cutGreenOnion(' + i + ')">Срезать зел. лук (' + (b.greenCuts + 1) + '/2)</button>';
+    if (ready) return h + '<button class="btn-next btn-small" onclick="harvestBed(' + i + ')">Собрать урожай</button></div>';
+    return h + waterButton('waterBed(' + i + ')', b, true) + fertButton('fertBed(' + i + ')', b, fertCost) + '</div>';
+  }).join(''));
+}
+
+function renderTabs() {
+  ['market', 'contracts', 'news', 'books'].forEach(function(t) {
+    document.getElementById('tab-' + t + '-btn').className = 'tab-btn' + (state.activeTab === t ? ' tab-active' : '');
+    document.getElementById(t + '-view').style.display = state.activeTab === t ? 'block' : 'none';
+  });
+  document.getElementById('contract-dot').style.display = state.hasNewContract ? 'inline-block' : 'none';
+  document.getElementById('news-count').innerText = (state.news.length ? ' (' + state.news.length + ')' : '') + (state.forecast ? ' 🔮' : '');
+}
+
+function contractTags(c) {
+  return (c.special ? '<span class="tag tag-advance">Особый</span>' : '') +
+    (c.urgent ? '<span class="tag tag-urgent">Срочно</span>' : '') +
+    (c.fresh ? '<span class="tag tag-fresh">Только свежее</span>' : '') +
+    (c.combo ? '<span class="tag tag-combo">Набор</span>' : '') +
+    (c.advance ? '<span class="tag tag-advance">Аванс ' + fmtSK(c.advance) + '</span>' : '');
+}
+
+function renderContracts() {
+  if (state.contracts.length === 0) { setHtml('contracts-view', '<div class="muted">Новых контрактов пока нет. Ожидайте совиную почту!</div>'); return; }
+  const now = absTurn();
+  setHtml('contracts-view', state.contracts.map(function(c) {
+    const lines = Object.keys(c.items).map(function(k) {
+      const have = contractHave(c, k);
+      return iconHtml(k) + ITEM_NAMES[k] + ' ×' + c.items[k] + ' <span class="' + (have >= c.items[k] ? 'up' : 'down') + '">(у вас: ' + have + ')</span>';
+    }).join('<br>');
+    const timing = 'Сдать до: <b>' + absTurnLabel(c.dueAbs) + '</b> (ходов: ' + (c.dueAbs - now) + ')' +
+      (c.accepted ? '' : '<br><span class="muted">Ответить в течение ходов: ' + (c.offerUntil - now + 1) + '</span>');
+    const actions = c.accepted ?
+      '<button class="btn-next btn-small" onclick="fulfillContract(' + c.id + ')"' + (canFulfill(c) ? '' : ' disabled') + '>Сдать товар и получить оплату</button>' :
+      '<button onclick="acceptContract(' + c.id + ')">Принять контракт</button><button onclick="declineContract(' + c.id + ')">Отказаться</button>';
+    return '<div class="contract-card' + (c.accepted ? ' contract-accepted' : '') + '"><b>📜 ' + c.client + '</b> <span class="rep" title="Репутация">' + repStars(c.client) + '</span>' + contractTags(c) +
+      '<br>' + lines + '<br>' + timing + '<br>Награда: <span class="up">' + fmtSK(c.reward) + '</span> | Неустойка: <span class="down">' + fmtSK(c.penalty) + '</span><br>' + actions + '</div>';
+  }).join('') + '<div class="muted">Выполненный заказ поднимает репутацию (★) – награды растут, появляются авансы. Провал отнимает две звезды.</div>');
+}
+
+function renderNews() {
+  const w = weather();
+  const weatherCard = '<div class="news-card"><b>🌦 Погода сезона:</b> ' + w.name +
+    (w.mult ? '<br><span class="news-fx">' + multText(w.mult).join(', ') + '</span>' : '') + '</div>';
+  const forecastCard = state.forecast ? '<div class="news-card"><b>🔮 Прогноз на ' + SEASON_NAMES_ACC[state.forecast.season] + ':</b> ' +
+    WEATHER[state.forecast.key].hint + '<br><span class="news-fx">Вероятность: ' + state.forecast.percent + '%</span></div>' : '';
+  const cards = state.news.map(function(n) {
+    const d = NEWS_BY_ID[n.id];
+    return '<div class="news-card"><b>📰 ' + d.title + '</b> <span class="muted">(ещё ходов: ' + n.turnsLeft + ')</span><br>' + d.text + '<br><span class="news-fx">' + newsEffectsText(d) + '</span></div>';
+  });
+  const mungoCard = isMungoQuarantined() ? '<div class="news-card"><b>🏥 Больница Св. Мунго на карантине</b> <span class="muted">(ещё ходов: ' + (state.mungo.untilAbs - absTurn()) + ')</span><br>Контрактов от больницы не будет до мая–июня.</div>' : '';
+  setHtml('news-view', weatherCard + forecastCard + mungoCard + (cards.length ? cards.join('') : '<div class="muted">Сейчас в Британии тихо.</div>'));
+}
+
+function marketRow(pinId, item, title, qty, price, nextPrice, sell1, sell10, buyHtml) {
+  const trend = nextPrice > price ? '<span class="up">▲</span>' : (nextPrice < price ? '<span class="down">▼</span>' : '');
+  return '<tr><td><button class="star-btn" onclick="togglePin(\'' + pinId + '\')">' + (state.pinned[pinId] ? '★' : '☆') + '</button>' + iconHtml(item) + title +
+    '</td><td><b>' + qty + '</b></td><td>' + fmtSK(price) + ' ' + trend + '</td><td>' +
+    '<button onclick="' + sell1 + '"' + (qty < 1 ? ' disabled' : '') + '>Прод. 1</button>' +
+    '<button onclick="' + sell10 + '"' + (qty < 10 ? ' disabled' : '') + '>Прод. 10</button>' + (buyHtml || '') + '</td></tr>';
+}
+
+function renderMarket() {
+  const rows = [];
+  Object.keys(state.inv).forEach(function(k) {
+    if (k === 'bakedMilk') return;
+    const qty = state.inv[k];
+    const canBuy = BUYABLE_ITEMS.includes(k);
+    const pinId = 'inv_' + k;
+    if (qty === 0 && !canBuy && !state.pinned[pinId]) return;
+    const cost = buyPrice(k);
+    const buyHtml = canBuy ? moneyButton("buySimple('" + k + "')", cost, 'Куп. (' + fmtSK(cost) + ')') : '';
+    const title = k === 'wood' ? '<span class="tag-wood">' + ITEM_NAMES[k] + '</span>' : ITEM_NAMES[k];
+    rows.push(marketRow(pinId, k, title, qty, getPrice(k, false), getPrice(k, false, 1), "sellSimple('" + k + "', 1)", "sellSimple('" + k + "', 10)", buyHtml));
+  });
+  SEASONAL_CROPS.forEach(function(k) {
+    const fresh = state.freshCrop[k];
+    const old = state.oldCrop[k];
+    if (fresh > 0 || state.pinned['fresh_' + k]) rows.push(marketRow('fresh_' + k, k, ITEM_NAMES[k] + ' (свеж.)', fresh, getPrice(k, false), getPrice(k, false, 1), "sellSeasonal('" + k + "', false, 1)", "sellSeasonal('" + k + "', false, 10)"));
+    if (old > 0 || state.pinned['old_' + k]) rows.push(marketRow('old_' + k, k, ITEM_NAMES[k] + ' <span class="tag-old">(прошл. год)</span>', old, getPrice(k, true), getPrice(k, true, 1), "sellSeasonal('" + k + "', true, 1)", "sellSeasonal('" + k + "', true, 10)"));
+  });
+  const milk = countFreshBatch('milk');
+  if (milk > 0 || state.pinned.afresh_milk) rows.push(marketRow('afresh_milk', 'milk', 'Молоко (свеж.)', milk, getPrice('milk', false), getPrice('milk', false, 1), "sellAnimalProd('milk', false, 1)", "sellAnimalProd('milk', false, 10)"));
+  const baked = state.inv.bakedMilk;
+  if (baked > 0 || state.pinned.inv_bakedMilk) rows.push(marketRow('inv_bakedMilk', 'bakedMilk', ITEM_NAMES.bakedMilk, baked, getPrice('bakedMilk', false), getPrice('bakedMilk', false, 1), "sellSimple('bakedMilk', 1)", "sellSimple('bakedMilk', 10)"));
+  ANIMAL_ITEMS.forEach(function(k) {
+    const fresh = countFreshBatch(k);
+    const old = state.oldAnimal[k];
+    const tag = k === 'egg' ? '(лежалые)' : '(морож.)';
+    if (fresh > 0 || state.pinned['afresh_' + k]) rows.push(marketRow('afresh_' + k, k, ITEM_NAMES[k] + ' (свеж.)', fresh, getPrice(k, false), getPrice(k, false, 1), "sellAnimalProd('" + k + "', false, 1)", "sellAnimalProd('" + k + "', false, 10)"));
+    if (old > 0 || state.pinned['aold_' + k]) rows.push(marketRow('aold_' + k, k, ITEM_NAMES[k] + ' <span class="tag-old">' + tag + '</span>', old, getPrice(k, true), getPrice(k, true, 1), "sellAnimalProd('" + k + "', true, 1)", "sellAnimalProd('" + k + "', true, 10)"));
+  });
+  setHtml('market-body', rows.join(''));
+}
+
+function workerWage() { return (state.hasElf ? 1 : (state.worker.autoWater ? 3 : 1)) + (state.worker.autoFert ? 2 : 0); }
+
+function renderAnimals() {
+  const feedMode = isStallSeason() ? "Стойло (едят сено!)" : (weather().dry === 2 ? "Луга выгорели – едят сено!" : "Выпас (трава на лугу)");
+  const w = state.worker;
+  const waterLabel = state.hasElf ? 'Покос сорняков' : 'Полив и покос (+2 S)';
+  const helperHtml = (state.hasElf ? '<div style="margin-top:5px; color:#6ee787;">🧝 <b>Домовой эльф:</b> бесплатно поливает все посадки.</div>' : '') +
+    '<div style="margin-top:5px; border-top:1px solid #4a3822; padding-top:5px;">🧑‍🌾 <b>Помощник по хозяйству:</b> ' +
+    '<button onclick="toggleWorkerHire()"' + (!w.hired && state.money < 0 ? ' disabled' : '') + '>' + (w.hired ? 'Отпустить в отпуск (' + workerWage() + ' S/ход)' : (state.money < 0 ? 'Нечем платить' : 'Позвать на работу')) + '</button>' +
+    (w.hired ? '<br><label><input type="checkbox"' + (w.autoWater ? ' checked' : '') + ' onchange="toggleWorkerOpt(\'water\')"> ' + waterLabel + '</label> ' +
+      '<label><input type="checkbox"' + (w.autoFert ? ' checked' : '') + ' onchange="toggleWorkerOpt(\'fert\')"> Авто-навоз (+2 S + цена навоза)</label>' : '') + '</div>';
+  const wait = state.forester.waiting;
+  const foresterText = wait > 0 ? 'Принесёт через ' + wait + ' ход' + (wait === 2 ? 'а' : '') : 'Заказать дрова (бартер за припасы)';
+  const foresterHtml = '<div style="margin-top:5px; border-top:1px solid #4a3822; padding-top:5px;">🪓 <b>Лесник:</b> ' +
+    '<button onclick="orderForesterWood()"' + (wait > 0 ? ' disabled' : '') + '>' + foresterText + '</button>' +
+    '<div class="muted">Принесёт дрова через 2 хода в обмен на продукты (с июня по декабрь дарит сушёные грибы). В жару дров больше, в бурю меньше.</div></div>';
+  setHtml('animals-panel',
+    livestockHtml(feedMode) +
+    helperHtml + foresterHtml);
+}
+
+function renderKitchen() {
+  setHtml('kitchen-panel', RECIPES.map(function(r) {
+    const toolOk = r.reqTool === 'none' || state.hasOven;
+    const keys = Object.keys(r.ing);
+    const ingOk = keys.every(function(ik) { return getTotalIng(ik) >= r.ing[ik]; });
+    const ingText = keys.map(function(ik) { return ITEM_NAMES[ik] + '×' + r.ing[ik]; }).join(', ');
+    return '<div style="margin-bottom:4px; border-bottom:1px solid #3d2e1e; padding-bottom:3px;">' + iconHtml(r.id) + '<b>' + r.name + '</b>' + (r.reqTool === 'oven' ? ' [Печь]' : '') +
+      ' (' + ingText + ') <button onclick="cookDish(\'' + r.id + '\')"' + (!toolOk || !ingOk ? ' disabled' : '') + '>Приготовить</button></div>';
+  }).join(''));
+}
+
+function renderLog() {
+  setHtml('log-box', state.logs.map(function(line) { return '<div>• ' + line + '</div>'; }).join(''));
+}
+
+const BOOKS = [
+  { id: 'shelter', title: 'Первые шаги: кров и тепло', price: 0, fromAbs: 1, blurb: 'Прочность дома, дрова и поломки',
+    pages: [
+      '<b>Дом – главное.</b> Прочность упала до 0% – дом рухнул, игра проиграна. Предупреждение приходит на 15%, но чинить лучше заранее.',
+      'Постройки изнашиваются каждый ход, ураган бьёт сразу сильно. Ремонт – в панели построек: дом чинить дешевле всего, хлев дороже, теплица дороже всех.',
+      '<b>Отопление.</b> С октября по апрель при температуре ниже 10°C и в любой месяц при морозе жгутся дрова: 1 за ход в прохладу, 2 при 0°C и ниже, 3 при –14°C и ниже. Если дом ниже 40%, нужно ещё на 1 больше.',
+      'Не хватило дров – недостающие докупаются по рыночной цене, а дом теряет 5% прочности.',
+      '<b>Совет:</b> к октябрю держи 12–15 дров. Дрова дешевле всего летом, заказывай лесника заранее.'
+    ] },
+  { id: 'beds', title: 'Простые всходы: грядки', price: 0, fromAbs: 1, blurb: 'Посев, полив и зелёный лук',
+    pages: [
+      '<b>Посев</b> возможен, только когда на улице не холоднее 4°C. Мороз ниже –2°C губит открытые посадки.',
+      '<b>Полив.</b> Дождь поливает открытые посадки сам. Эльф или нанятый помощник тоже поливают. Без полива в жару рост замедляется. Навоз ускоряет рост.',
+      '<b>Зелёный лук</b> можно срезать дважды – на 2-м и 4-м шаге роста. Луковица остаётся, срез даёт свежий пучок и сено.',
+      '<b>Сбор.</b> Созревшее собирай кнопкой у грядки или «Акцио, урожай!» сразу со всех участков. С грядок при сборе падает сено.',
+      'Трава на пустой грядке или поле вырастает раз в два хода: её можно скосить на сено, а «Акцио, урожай!» косит сразу везде.'
+    ] },
+  { id: 'barn', title: 'Хлев: прокорм', price: 0, fromAbs: 1, blurb: 'Сено, зерно, яйца и голод',
+    pages: [
+      '<b>Коровы</b> едят сено в стойловый период (октябрь–май) и когда луга выгорели от засухи. Взрослой корове нужно 1 тюк за ход, в лютый мороз 2, телёнку 1. На выпасе корм не нужен.',
+      '<b>Куры</b> едят пшеницу: на выпасе по 0,5 за ход, в стойле по 1, в лютый мороз по 1,5. Цыплёнок ест вдвое меньше, плохая погода добавляет 0,25. Дробный остаток остаётся в кормушке и списывается в первую очередь.',
+      'Нет пшеницы – куры едят сено. Нет и его – работник забьёт птицу или скот на мясо. Расход корма на ход виден в верхней панели.',
+      '<b>Яйца:</b> несушка даёт 2 яйца за ход на выпасе и 1 в стойле, в пекло вдвое меньше. При сильном морозе и хлеве ниже 50% яиц нет. Дробные яйца копятся и выдаются через ход.',
+      'Хлев упал до 0% – скот разбежался. Отстроить заново стоит 70 S.'
+    ] },
+  { id: 'market', title: 'Рынок и контракты', price: 6, fromAbs: 1, blurb: 'Цены, заказы и репутация',
+    pages: [
+      '<b>Цены</b> зависят от месяца, региона, погоды и вестей. Стрелка ▲▼ показывает, что будет в следующий ход. Звёздочка ☆ закрепляет товар вверху.',
+      'Если продавать много одного товара подряд, цена проседает и восстанавливается за несколько ходов. Свежее продавай быстрее: оно портится.',
+      '<b>Контракты.</b> Сначала нужно ответить на заказ, потом сдать товар до срока. За провал – неустойка и минус две звезды репутации. Выполненный заказ поднимает репутацию: награды растут, появляются авансы.',
+      'Если в последний ход срока у тебя созрел нужный урожай, он будет собран и сдан сам.'
+    ] },
+  { id: 'cellar', title: 'Спасённый урожай: погреб', price: 5, fromAbs: 7, blurb: 'Порча запасов и созревание сыра',
+    pages: [
+      '<b>Первого марта</b> весь свежий урожай (картофель, овощи, яблоки) без погреба гниёт. С погребом он переходит в «прошлогодний» и продаётся чуть дешевле.',
+      '<b>Молоко, яйца и мясо</b> свежие 6 ходов. Без погреба они портятся и выбрасываются. С погребом яйца и мясо уходят в длительное хранение, а молоко превращается в топлёное.',
+      'С погребом и сыроварней молоко созревает в сыр и топлёное молоко поровну. Сыр стоит дороже и нужен для сложных блюд.',
+      'Соления и тушёнка не портятся вовсе.'
+    ] },
+  { id: 'breeding', title: 'Племенной двор: разведение', price: 7, fromAbs: 7, blurb: 'Ярмарки, петух, бык и приплод',
+    pages: [
+      '<b>Ярмарка молодняка</b> открывается в апреле, мае и сентябре: цыплёнок 5 S, телёнок 55 S. Предел – 10 кур и 6 коров. Кем вырастет малыш, видно только у взрослых.',
+      '<b>Цыплята</b> вылупляются раз в год с апреля по июнь. Нужны несушка, взрослый петух, теплее 10°C и запас пшеницы. В скверное лето куры могут не сесть на яйца.',
+      '<b>Телята</b> рождаются с апреля по июнь. Нужны взрослый бык, хлев не ниже 60%, не меньше 20 сена и погода без урагана и половодья. Корова кормит телёнка, молока не даёт.',
+      'Быка нет? Раз в год с шансом 33% бык соседей сам обеспечит приплод.'
+    ] },
+  { id: 'greenhouse', title: 'Тепличное мастерство', price: 10, fromAbs: 25, blurb: 'Огурцы, томаты и мандрагора',
+    pages: [
+      '<b>Огурцы и томаты</b> высаживай весной. Огурцы собираются с июня по август, томаты с июля по сентябрь, до 6 сборов каждого. Каждый сбор даёт ещё и сено.',
+      '<b>Мандрагора</b> растёт 6 шагов, собирается один раз и лучше всего удаётся зимой.',
+      '<b>Урожай за сбор</b> от 1 до 3: база 2, навоз +1, полив не реже чем в 60% ходов +1. Целая теплица (от 70%) в подходящую погоду +1: огурцам и томатам жара, мандрагоре мороз. Разбитая теплица или холод отнимают 1.',
+      '<b>Стёкла.</b> Ниже 40% рост замедляется. Ниже 50% ураган может выбить стёкла. Ниже 25% при морозе всё вымерзает. На 0% теплица рухнет, останется простое поле, новая стоит 80 S.'
+    ] },
+  { id: 'disasters', title: 'Катаклизмы Британии', price: 12, fromAbs: 25, blurb: 'Год стихий, ураганы и засуха',
+    pages: [
+      'В одном из лет все четыре сезона несут стихии: весной половодье, летом ураган или засуха, осенью ранняя зима, зимой стужа. В обычные годы тоже случается одна стихия.',
+      '<b>Прогноз</b> смотри во вкладке «Вести»: за два месяца до сезона он верен с шансом 67%, затем 75% и перед самым сезоном 95%. Реальная погода всегда видна в верхней панели.',
+      '<b>Ураган</b> срывает крыши: дом, хлев и теплица теряют много прочности за ход, ремонт во время урагана дороже. Открытые посадки могут унести. <b>Половодье</b> топит хлев и смывает посевы. <b>Засуха</b> сушит посадки и гонит скот на сено.',
+      '<b>Подушка безопасности:</b> деньги на ремонт всех трёх построек, 15 и больше дров, запас сена и зерна.'
+    ] }
+];
+
+const BOOK_LOCK_LABELS = { 7: 'летом 1-го года', 25: 'со 2-го года' };
+
+function bookUnlocked(book) { return absTurn() >= book.fromAbs; }
+function isBookOwned(book) { return book.price === 0 || !!state.books[book.id]; }
+
+function renderBooks() {
+  setHtml('books-view', BOOKS.map(function(book) {
+    const owned = isBookOwned(book);
+    const cost = book.price * KNUTS_PER_SICKLE;
+    const action = !bookUnlocked(book) ? '<span class="muted">🔒 Откроется ' + BOOK_LOCK_LABELS[book.fromAbs] + '</span>'
+      : (owned ? '<button onclick="readBook(\'' + book.id + '\')">Читать</button>'
+        : moneyButton("buyBook('" + book.id + "')", cost, 'Купить (' + book.price + ' S)'));
+    return '<div class="contract-card"><b>📖 ' + book.title + '</b>' + (book.price === 0 ? ' <span class="tag tag-fresh">Бесплатно</span>' : '') +
+      '<br><span class="muted">' + book.blurb + '</span><br>' + action + '</div>';
+  }).join('') + '<div class="muted">Книги – подсказки. Читать их или нет, решаешь ты.</div>');
+}
+
+function readBook(id) {
+  const book = BOOKS.find(function(b) { return b.id === id; });
+  if (!book || !bookUnlocked(book) || !isBookOwned(book)) return;
+  showModal('📖 ' + book.title, book.pages.map(function(p) { return '<p>' + p + '</p>'; }).join(''), '<button class="btn-next" onclick="closeModal()">Закрыть книгу</button>');
+}
+
+function buyBook(id) {
+  const book = BOOKS.find(function(b) { return b.id === id; });
+  const cost = book ? book.price * KNUTS_PER_SICKLE : 0;
+  if (!book || isBookOwned(book) || !bookUnlocked(book) || state.money < cost) return;
+  state.money -= cost;
+  state.books[id] = true;
+  log("📖 Куплена книга «" + book.title + "» (" + book.price + " S).");
+  render();
+}
+
+function switchTab(tab) { state.activeTab = tab; if (tab === 'contracts') state.hasNewContract = false; render(); }
+function togglePin(pinId) { state.pinned[pinId] = !state.pinned[pinId]; render(); }
+
+function bedMaxSteps(b) { return b.crop === 'onion' ? 6 : 5; }
+const WEED_HAY = 1;
+const WEED_GROW_TURNS = 2;
+const WEED_MIN_TEMP = 5;
+function weedPlots() { return state.beds.concat(state.fields.filter(function(f) { return f.unlocked; })); }
+function hasWeed(p) { return !p.crop && p.weed >= 1; }
+function mowPlot(p) { state.inv.hay += WEED_HAY; p.weed = 0; p.weedWait = 0; }
+function weedRect(p) {
+  const bedIndex = state.beds.indexOf(p);
+  return bedIndex >= 0 ? bedRect(bedIndex) : plotRect('field', state.fields.indexOf(p));
+}
+function mowFlying(p) { flyToHouse(weedRect(p), 'hay', WEED_HAY); mowPlot(p); }
+function mowAllWeeds() {
+  const plots = weedPlots().filter(hasWeed);
+  plots.forEach(mowFlying);
+  if (plots.length) log("Скошена трава на участках: " + plots.length + " (+" + plots.length * WEED_HAY + " сена).");
+  return plots.length;
+}
+function canCutGreenOnion(b) {
+  if (b.crop !== 'onion' || b.progress >= 6) return false;
+  return (b.progress >= 2 && b.greenCuts === 0) || (b.progress >= 4 && b.greenCuts === 1);
+}
+function canPickCucumber() {
+  const gp = state.ghPlot; const m = getMonthIdx();
+  return gp.type === 'veggies' && m >= 3 && m <= 5 && gp.progress >= 2 && gp.cucLeft > 0 && !gp.cucPickedTurn;
+}
+function canPickTomato() {
+  const gp = state.ghPlot; const m = getMonthIdx();
+  return gp.type === 'veggies' && m >= 4 && m <= 6 && gp.progress >= 3 && gp.tomLeft > 0 && !gp.tomPickedTurn;
+}
+function isMandrakeReady() { return state.ghPlot.type === 'mandrake' && state.ghPlot.progress >= 6; }
+
+function countAccioTargets() {
+  return state.fields.filter(function(f) { return f.crop && f.progress >= 5; }).length +
+    state.beds.filter(function(b) { return b.crop && b.progress >= bedMaxSteps(b); }).length +
+    weedPlots().filter(hasWeed).length +
+    state.beds.filter(canCutGreenOnion).length +
+    (canPickCucumber() ? 1 : 0) + (canPickTomato() ? 1 : 0) + (isMandrakeReady() ? 1 : 0);
+}
+
+function collectField(i) {
+  const f = state.fields[i];
+  if (!f.crop || f.progress < 5) return 0;
+  const amount = TUNE.fieldYield + (f.fertilized ? TUNE.fieldFertBonus : 0);
+  if (f.crop === 'wheat') { state.inv.wheat += amount; state.inv.hay += 4; log("Убрано поле пшеницы: +" + amount + " зерна и +4 сена!"); }
+  else { state.freshCrop.potato += amount; state.inv.hay += 2; log("Выкопано поле картофеля: +" + amount + " свежих мешков и +2 сена!"); }
+  flyToHouse(plotRect('field', i), f.crop === 'wheat' ? 'wheat' : 'potato', amount);
+  Object.assign(f, { crop: null, progress: 0, watered: false, fertilized: false });
+  return 1;
+}
+
+function collectBed(i) {
+  const b = state.beds[i];
+  if (!b.crop || b.progress < bedMaxSteps(b)) return 0;
+  const y = BED_YIELDS[b.crop];
+  const amount = y.base + (b.fertilized ? 1 : 0);
+  if (b.crop === 'wheat') state.inv.wheat += amount;
+  else state.freshCrop[b.crop] += amount;
+  state.inv.hay += y.hay;
+  log("Собрано с грядки " + (i + 1) + ": " + ITEM_NAMES[b.crop] + " +" + amount + (y.hay ? " и +1 сено" : "") + ".");
+  flyToHouse(bedRect(i), b.crop, amount);
+  Object.assign(b, { crop: null, progress: 0, watered: false, fertilized: false, greenCuts: 0 });
+  return 1;
+}
+
+function collectGreenOnion(i) {
+  const b = state.beds[i];
+  if (!canCutGreenOnion(b)) return 0;
+  b.greenCuts++;
+  state.freshCrop.greenOnion += 1;
+  state.inv.hay += 1;
+  log("Срезан свежий зелёный лук (" + b.greenCuts + "/2): +1 пучок и +1 сено!");
+  flyToHouse(bedRect(i), 'greenOnion', 1);
+  return 1;
+}
+
+function ghClimateShift(isMandrake) {
+  const condition = state.condition.greenhouse;
+  const favorable = isMandrake ? state.currentTemp <= 0 : state.currentTemp >= GH_HOT_TEMP;
+  if (condition < GH_BROKEN_LEVEL) return -TUNE.ghClimate;
+  if (condition >= GH_INTACT_LEVEL && favorable) return TUNE.ghClimate;
+  if (condition < GH_INTACT_LEVEL && state.currentTemp < GH_COLD_TEMP) return -TUNE.ghClimate;
+  return 0;
+}
+
+function ghHarvestAmount(plot) {
+  const isMandrake = plot.type === 'mandrake';
+  const wellWatered = plot.age > 0 && plot.wetTurns / plot.age >= GH_WET_RATIO;
+  const amount = TUNE.ghBase + (plot.fertilized ? TUNE.ghFert : 0) + (wellWatered ? TUNE.ghWet : 0) + ghClimateShift(isMandrake);
+  return Math.min(TUNE.ghMax, Math.max(TUNE.ghMin, Math.round(amount)));
+}
+
+function ghYieldHint(plot) {
+  return '<div class="muted">Урожай за сбор: ' + ghHarvestAmount(plot) + ' (навоз +' + TUNE.ghFert + ', полив не реже 60% ходов +' + TUNE.ghWet + ', целая теплица в подходящую погоду +' + TUNE.ghClimate + ', битая или промёрзшая -' + TUNE.ghClimate + ', предел ' + TUNE.ghMin + '–' + TUNE.ghMax + ')</div>';
+}
+
+function collectVeg(veg) {
+  const gp = state.ghPlot;
+  const isCucumber = veg === 'cucumber';
+  if (!(isCucumber ? canPickCucumber() : canPickTomato())) return 0;
+  const amount = ghHarvestAmount(gp);
+  state.freshCrop[veg] += amount;
+  state.inv.hay += GH_PICK_HAY;
+  if (isCucumber) { gp.cucLeft--; gp.cucPickedTurn = true; } else { gp.tomLeft--; gp.tomPickedTurn = true; }
+  log((isCucumber ? "Собраны свежие огурцы" : "Собраны свежие помидоры") + " (+" + amount + " шт. и +" + GH_PICK_HAY + " сено, осталось сборов: " + (isCucumber ? gp.cucLeft : gp.tomLeft) + "/6)!");
+  flyToHouse(GH_RECT, veg, amount);
+  return 1;
+}
+
+function collectMandrake() {
+  if (!isMandrakeReady()) return 0;
+  const amount = ghHarvestAmount(state.ghPlot);
+  state.inv.mandrake += amount;
+  state.inv.hay += MANDRAKE_HAY;
+  state.ghPlot = emptyGreenhouse();
+  log("Выкопана мандрагора (+" + amount + " корня и +" + MANDRAKE_HAY + " сена)!");
+  flyToHouse(GH_RECT, 'mandrake', amount);
+  return 1;
+}
+
+function harvestAllRipe() {
+  let count = 0;
+  state.fields.forEach(function(f, i) { count += collectField(i); });
+  state.beds.forEach(function(b, i) { count += collectGreenOnion(i) + collectBed(i); });
+  return count + collectVeg('cucumber') + collectVeg('tomato') + collectMandrake();
+}
+
+function accioHarvest() {
+  if (state.gameOver) return;
+  const count = harvestAllRipe() + mowAllWeeds();
+  if (count === 0) return;
+  state.stats.accioCount++;
+  castAccioGlow();
+  log("✨ «Акцио, урожай!» – урожай с " + count + " участков сам прилетел в дом.");
+  render();
+}
+
+function harvestField(i) { collectField(i); render(); }
+function harvestBed(i) { collectBed(i); render(); }
+function cutGreenOnion(i) { collectGreenOnion(i); render(); }
+function pickGhVeg(veg) { collectVeg(veg); render(); }
+function harvestGh() { collectMandrake(); render(); }
+
+function applyAutoFertilizerNow() {
+  if (!state.worker.hired || !state.worker.autoFert) return;
+  const big = getFertCost(4);
+  const small = getFertCost(2);
+  let spent = 0;
+  function fertilize(plot, cost) { if (plot.fertilized || state.money < cost) return; state.money -= cost; plot.fertilized = true; spent += cost; }
+  state.fields.forEach(function(f) { if (f.unlocked && f.crop) fertilize(f, big); });
+  if (state.hasGreenhouse && state.ghPlot.type) fertilize(state.ghPlot, big);
+  state.beds.forEach(function(b) { if (b.crop) fertilize(b, small); });
+  if (spent > 0) log("🧑‍🌾 Помощник внёс драконий навоз на посадки (-" + fmtSK(spent) + ").");
+}
+function toggleWorkerHire() {
+  if (!state.worker.hired && state.money < 0) return;
+  state.worker.hired = !state.worker.hired;
+  log(state.worker.hired ? "Помощник вызван на работу!" : "Помощник отпущен в отпуск.");
+  applyAutoFertilizerNow();
+  render();
+}
+function toggleWorkerOpt(opt) {
+  if (opt === 'water') state.worker.autoWater = !state.worker.autoWater;
+  if (opt === 'fert') { state.worker.autoFert = !state.worker.autoFert; applyAutoFertilizerNow(); }
+  render();
+}
+
+function chopAppleTree() {
+  if (!state.appleTree.exists) return;
+  if (!confirm("Срубить яблоню на дрова (+15 древесины)? Новая первый год не даст плодов!")) return;
+  Object.assign(state.appleTree, { exists: false, chopped: true, branchSold: false });
+  state.inv.wood += 15;
+  log("🪓 Вы срубили яблоню на дрова (+15 ед. древесины)!");
+  render();
+}
+function buyNewBed() {
+  if (state.money < BED_PRICE || normalBeds().length >= MAX_BEDS) return;
+  state.money -= BED_PRICE; state.beds.splice(normalBeds().length, 0, newBed()); log("Вспахана новая грядка!"); render();
+}
+function repairBuilding(type) {
+  const cost = repairCost(type);
+  if (cost <= 0 || state.money < cost) return;
+  state.money -= cost;
+  state.condition[type] = 100;
+  log("🔧 Ремонт завершён: " + BUILDING_LABELS[type] + " – 100%.");
+  render();
+}
+function rebuildBarn() {
+  if (!state.barnRuined || state.money < BARN_REBUILD_COST) return;
+  state.money -= BARN_REBUILD_COST;
+  state.barnRuined = false;
+  state.condition.barn = 100;
+  log("🔨 Хлев отстроен заново. Можно покупать скот на ярмарке.");
+  render();
+}
+function hasRuinSite() { return state.beds.some(function(b) { return b.ruin; }); }
+function isRuinOccupied() { return state.beds.some(function(b) { return b.ruin && b.crop; }); }
+function normalBeds() { return state.beds.filter(function(b) { return !b.ruin; }); }
+function buyBuilding(type) {
+  const b = BUILDINGS[type];
+  if (!b || state[b.flag] || state.money < b.cost) return;
+  if (type === 'gh' && isRuinOccupied()) return;
+  state.money -= b.cost; state[b.flag] = true;
+  if (type === 'gh') {
+    state.condition.greenhouse = 100;
+    state.beds = state.beds.filter(function(bed) { return !bed.ruin; });
+  }
+  log(b.text); render();
+}
+function buyAppleTree() {
+  if (state.money < 1450) return;
+  state.money -= 1450;
+  Object.assign(state.appleTree, { exists: true, chopped: false, ageYears: 0, branchSold: false, summerScore: 0 });
+  log("Посажен саженец яблони!"); render();
+}
+function unlockField2() { if (state.money < 1595) return; state.money -= 1595; state.fields[1].unlocked = true; log("Распахано второе большое поле!"); render(); }
+
+function plantField(i, crop) {
+  const cost = crop === 'wheat' ? 145 : 203;
+  const f = state.fields[i];
+  if (state.money < cost || f.crop || state.currentTemp < 4) return;
+  if (hasWeed(f)) { mowPlot(f); log("При вспашке убрана трава (+" + WEED_HAY + " сено)."); }
+  state.money -= cost;
+  Object.assign(f, { crop: crop, progress: 0, watered: false, fertilized: false });
+  applyAutoFertilizerNow(); render();
+}
+function waterField(i) { state.fields[i].watered = true; render(); }
+function fertField(i) { const c = getFertCost(4); if (state.money < c) return; state.money -= c; state.fields[i].fertilized = true; render(); }
+
+function plantGh(type) {
+  const cost = type === 'veggies' ? 261 : 638;
+  if (state.money < cost || state.ghPlot.type) return;
+  state.money -= cost;
+  state.ghPlot = Object.assign(emptyGreenhouse(), { type: type, cucLeft: 6, tomLeft: 6 });
+  applyAutoFertilizerNow(); render();
+}
+function waterGh() { state.ghPlot.watered = true; render(); }
+function fertGh() { const c = getFertCost(4); if (state.money < c) return; state.money -= c; state.ghPlot.fertilized = true; render(); }
+function clearGhToHay() { state.ghPlot = emptyGreenhouse(); state.inv.hay += 2; log("Кусты из теплицы убраны на сено (+2)."); render(); }
+
+function mowBed(i) { mowFlying(state.beds[i]); log("Трава скошена на сено (+" + WEED_HAY + ")."); render(); }
+function mowField(i) { mowFlying(state.fields[i]); log("Трава с поля скошена на сено (+" + WEED_HAY + ")."); render(); }
+function plantBed(i, crop) {
+  const def = BED_CROPS.find(function(c) { return c.id === crop; });
+  const b = state.beds[i];
+  if (!def || b.crop || state.money < def.cost || state.currentTemp < 4) return;
+  if (hasWeed(b)) { mowPlot(b); log("При вскопке убрана трава (+" + WEED_HAY + " сено)."); }
+  state.money -= def.cost;
+  Object.assign(b, { crop: crop, progress: 0, watered: false, fertilized: false, weed: 0, weedWait: 0, greenCuts: 0 });
+  applyAutoFertilizerNow(); render();
+}
+function waterBed(i) { state.beds[i].watered = true; render(); }
+function fertBed(i) { const c = getFertCost(2); if (state.money < c) return; state.money -= c; state.beds[i].fertilized = true; render(); }
+
+function buyPrice(k) { return getPrice(k, false) + (k === 'wood' ? 25 : 35); }
+function recordSale(item, qty, unitPrice) { state.money += unitPrice * qty; state.marketSold[item] = (state.marketSold[item] || 0) + qty; }
+function sellSimple(k, qty) { if (state.inv[k] < qty) return; const pr = getPrice(k, false); state.inv[k] -= qty; recordSale(k, qty, pr); render(); }
+function buySimple(k) { const cost = buyPrice(k); if (state.money < cost) return; state.money -= cost; state.inv[k] += 1; render(); }
+function sellSeasonal(k, isOld, qty) {
+  const pool = isOld ? state.oldCrop : state.freshCrop;
+  if (pool[k] < qty) return;
+  const pr = getPrice(k, isOld); pool[k] -= qty; recordSale(k, qty, pr); render();
+}
+function sellAnimalProd(k, isOld, qty) {
+  if (isOld) {
+    if (state.oldAnimal[k] < qty) return;
+    const pr = getPrice(k, true); state.oldAnimal[k] -= qty; recordSale(k, qty, pr);
+  } else {
+    if (countFreshBatch(k) < qty) return;
+    const pr = getPrice(k, false); consumeFreshBatch(k, qty); recordSale(k, qty, pr);
+  }
+  render();
+}
+
+function cookDish(id) {
+  const rec = RECIPES.find(function(r) { return r.id === id; });
+  if (!rec || (rec.reqTool === 'oven' && !state.hasOven)) return;
+  const keys = Object.keys(rec.ing);
+  if (!keys.every(function(ik) { return getTotalIng(ik) >= rec.ing[ik]; })) return;
+  keys.forEach(function(ik) { consumeIngForKitchen(ik, rec.ing[ik]); });
+  state.inv[id] += 1; log("Приготовлено: " + rec.name + "!");
+  if (rec.reqTool === 'oven') ovenSmokeUntil = performance.now() + OVEN_SMOKE_MS;
+  render();
+}
+
+function acceptOllivander() {
+  state.money += 1885; state.appleTree.branchSold = true;
+  log("✨ Мастер Олливандер срезал единственную волшебную ветвь с яблони и выручил вас на 65 сиклей!");
+  closeModal();
+}
+
+function orderForesterWood() {
+  if (state.forester.waiting > 0) return;
+  state.forester.waiting = 2;
+  log("🪓 Вы отправили сову леснику с заказом на дрова (принесёт через 2 хода).");
+  render();
+}
+function foresterWoodAmount() {
+  const w = weather();
+  if (w.storm || w.flood || state.currentTemp <= 0) return 6;
+  if (w.dry || (state.currentTemp >= 15 && !w.rain)) return 14;
+  return 10;
+}
+function foresterMushrooms() {
+  const m = getMonthIdx();
+  const w = weather();
+  if (m < 3 || m > 9 || w.dry === 2 || Math.random() >= 0.65) return 0;
+  return w.rain ? 3 : 2;
+}
+function openForesterModal() {
+  const wood = foresterWoodAmount();
+  const mush = foresterMushrooms();
+  const avail = FORESTER_WANTS.filter(function(c) { return getTotalIng(c.item) >= c.qty; });
+  const opt1 = avail.length > 0 ? avail[0] : null;
+  const opt2 = avail.length > 1 ? avail[avail.length - 1] : null;
+  Object.assign(state.forester, { wood: wood, mush: mush, opt1: opt1, opt2: opt2 });
+  let btns = '';
+  [opt1, opt2].forEach(function(o, i) {
+    if (o) btns += '<button class="btn-next btn-small" onclick="resolveForesterTrade(' + (i + 1) + ')">Отдать: ' + ITEM_NAMES[o.item] + ' ×' + o.qty + '</button> ';
+  });
+  btns += '<button onclick="resolveForesterTrade(0)">Отказаться</button>';
+  const mushText = mush > 0 ? '<p style="color:#2b6e32;"><b>Подарок от души:</b> лесник набрал для вас <b>' + mush + ' связки сушёных грибов</b> бесплатно!</p>' : '';
+  const emptyText = !opt1 ? '<p style="color:#8c3b2b;">На складе нет подходящих припасов для обмена – в следующий раз приготовьте овощи, сыр или заготовки!</p>' : '';
+  showModal("Лесник привёз дрова из чащи!", "<p>Лесник привёз <b>" + wood + " ед. древесины</b>. Деньги ему не нужны – он просит припасы на выбор:</p>" + mushText + emptyText, btns);
+}
+function resolveForesterTrade(optIdx) {
+  const f = state.forester;
+  const opt = optIdx === 1 ? f.opt1 : (optIdx === 2 ? f.opt2 : null);
+  if (opt && getTotalIng(opt.item) >= opt.qty) {
+    consumeIngForKitchen(opt.item, opt.qty);
+    state.inv.wood += f.wood; state.inv.mushrooms += f.mush;
+    log("🪓 Обмен с лесником: отдано " + ITEM_NAMES[opt.item] + " ×" + opt.qty + ", получено +" + f.wood + " дров" + (f.mush > 0 ? " и +" + f.mush + " сушёных грибов в подарок!" : "!"));
+  } else log("🪓 Вы отказались от обмена с лесником, и он унёс дрова обратно.");
+  state.forester = { waiting: 0, wood: 0, mush: 0, opt1: null, opt2: null };
+  closeModal();
+}
+
+function nextTurn() {
+  if (!state || state.gameOver || state.mail.length > 0) return;
+  turnAnimStart = performance.now();
+  if (state.year >= MAX_YEARS && state.turn >= TURNS_PER_YEAR) { finishGame(); return; }
+  tickNews();
+  agePerishables();
+  decayMarket();
+  advanceCalendar();
+  processRandomLetters();
+  payUpkeep();
+  heatHouse();
+  wearBuildings();
+  checkRuins();
+  applyAutoFertilizerNow();
+  growFields();
+  growGreenhouse();
+  growBeds();
+  applyHail();
+  applyNewsRisks();
+  processAppleTree();
+  processLivestock();
+  processMice();
+  checkContracts();
+  processForester();
+  checkHouseCollapse();
+  checkBuildingWarnings();
+  if (!isSeasonStartTurn() && Math.random() < TUNE.randomContractChance) generateContract();
+  render();
+}
+
+function advanceCalendar() {
+  const newYear = state.turn >= TURNS_PER_YEAR;
+  if (newYear) { recordYearEnd(); rollOverYear(); }
+  else state.turn++;
+  const season = SEASON_BY_START_TURN[state.turn];
+  updateForecast();
+  if (!season) { updateWeather(); return; }
+  startSeason(season);
+  const news = startNews(pickNews());
+  updateWeather();
+  generateContract();
+  if (state.year >= 3) generateContract();
+  const title = newYear ? "Сводка на весну " + (1945 + state.year) + " г." : "Сводка Министерства на " + SEASON_NAMES_ACC[season];
+  if (newYear) showModal("Итоги " + (1944 + state.year) + " года", buildYearReport());
+  showModal(title, buildSeasonReport(news));
+  if (newYear) log("=== НАЧАЛСЯ " + (1945 + state.year) + " ГОД ===");
+}
+
+function rollOverYear() {
+  state.year++;
+  state.turn = 1;
+  if (state.appleTree.exists) state.appleTree.ageYears++;
+  state.appleTree.summerScore = 0;
+  const spoiled = [];
+  const saved = [];
+  SEASONAL_CROPS.forEach(function(k) {
+    const qty = state.freshCrop[k];
+    if (qty <= 0) return;
+    if (state.hasCellar) { state.oldCrop[k] += qty; saved.push(ITEM_NAMES[k] + " (" + qty + ")"); }
+    else spoiled.push(ITEM_NAMES[k] + " (" + qty + ")");
+    state.freshCrop[k] = 0;
+  });
+  if (saved.length) log("В погребе сохранены прошлогодние запасы: " + saved.join(", ") + ".");
+  if (spoiled.length) log("⚠️ Без погреба в марте сгнили: " + spoiled.join(", ") + "!");
+}
+
+function decayMarket() { Object.keys(state.marketSold).forEach(function(k) { state.marketSold[k] = Math.max(0, state.marketSold[k] - 3); }); }
+
+function expireBatches(key) {
+  let expired = 0;
+  state.freshBatches[key].forEach(function(b) { b.life--; if (b.life <= 0) expired += b.qty; });
+  state.freshBatches[key] = state.freshBatches[key].filter(function(b) { return b.life > 0; });
+  return expired;
+}
+
+function agePerishables() {
+  const milk = expireBatches('milk');
+  if (milk > 0) {
+    if (!state.hasCellar) log("⚠️ Без погреба-ледника прокисло и вылито " + milk + " бид. молока!");
+    else if (!state.hasCheeseMaker) { state.inv.bakedMilk += milk; log("В погребе " + milk + " бид. молока превратились в топлёное молоко!"); }
+    else {
+      let toCheese = 0;
+      for (let m = 0; m < milk; m++) { if (!state.milkSplitToggle) toCheese++; state.milkSplitToggle = !state.milkSplitToggle; }
+      state.inv.cheese += toCheese; state.inv.bakedMilk += milk - toCheese;
+      log("🧀 В погребе и сыроварне созрело: +" + toCheese + " голов. сыра и +" + (milk - toCheese) + " бид. топлёного молока!");
+    }
+  }
+  ANIMAL_ITEMS.forEach(function(k) {
+    const qty = expireBatches(k);
+    if (qty <= 0) return;
+    if (state.hasCellar) { state.oldAnimal[k] += qty; log("В погребе " + qty + " ед. (" + ITEM_NAMES[k] + ") перешли в длительное хранение."); }
+    else log("⚠️ Без погреба испорчены и выкинуты: " + ITEM_NAMES[k] + " (" + qty + " шт.)!");
+  });
+}
+
+function processForester() {
+  if (state.forester.waiting <= 0) return;
+  state.forester.waiting--;
+  if (state.forester.waiting === 0) openForesterModal();
+}
+
+function processRandomLetters() {
+  processMungoLetters();
+  if (state.mail.length > 0 || isSeasonStartTurn()) return;
+  if (state.appleTree.exists && !state.appleTree.branchSold && calcNetWorth() < 1479 && Math.random() < 0.35) {
+    showModal("Чудо-визит мастера Олливандера", "<p>Узнав о вашем трудном положении, мистер Олливандер заглянул во двор и осмотрел вашу яблоню.</p><p>Он предлагает <b>65 сиклей</b> за единственную волшебную ветвь для палочки. Дерево не пострадает!</p>",
+      '<button class="btn-next" onclick="acceptOllivander()">Продать ветвь (+65 S)</button> <button onclick="closeModal()">Отказать</button>');
+    return;
+  }
+  if (canAskMandrake() && Math.random() < MUNGO_ASK_CHANCE) {
+    state.mungoAskYear = state.year;
+    showModal("Срочная сова из Больницы Св. Мунго", "<p>В магическом мире вспышка драконьей оспы! Целители просят пожертвовать <b>1 корень мандрагоры</b> бесплатно.</p>",
+      '<button class="btn-next" onclick="donateMungo()">Передать даром</button> <button onclick="declineMungo()">Отказать</button>');
+    return;
+  }
+  if (Math.random() >= TUNE.midNewsChance) return;
+  const def = pickNews();
+  if (def.id === 'calm') return;
+  startNews(def);
+  showModal("«Ежедневный пророк»: " + def.title, "<p>" + def.text + "</p><p><b>Последствия:</b> " + newsEffectsText(def) + ".</p>");
+}
+
+function payUpkeep() {
+  let expenses = Math.round(state.upkeepBase * newsProduct(function(d) { return d.upkeep; }));
+  if (state.worker.hired) expenses += workerWage() * KNUTS_PER_SICKLE;
+  state.money -= expenses;
+  if (!state.worker.hired || state.money >= 0) return;
+  state.worker.hired = false;
+  log("🧑‍🌾 Помощник забрал последнее жалованье и ушёл в отпуск: в кошельке минус.");
+}
+
+function heatHouse() {
+  const need = getHeatingWoodNeed();
+  if (need <= 0) return;
+  if (state.inv.wood >= need) { state.inv.wood -= need; return; }
+  const missing = need - state.inv.wood;
+  state.inv.wood = 0;
+  state.money -= missing * buyPrice('wood');
+  state.condition.house = Math.max(0, state.condition.house - 5);
+  log("🥶 Дров не хватило: докуплено " + missing + " шт. по цене рынка, дом промёрз (-5% прочности)!");
+}
+
+function wearBuildings() {
+  const w = weather();
+  const frost = state.currentTemp <= -14 ? 2 : 0;
+  const base = w.storm ? STORM_WEAR : NORMAL_WEAR;
+  const ghWear = w.storm ? Math.round(STORM_WEAR * 1.5) : base;
+  const barnFlood = w.flood ? 6 : 0;
+  const c = state.condition;
+  c.house = Math.max(0, c.house - base - frost);
+  c.barn = Math.max(0, c.barn - base - barnFlood - frost);
+  if (state.hasGreenhouse) c.greenhouse = Math.max(0, c.greenhouse - ghWear - frost);
+  if (w.storm) log("🌪️ ВЕЛИКИЙ УРАГАН! Ветер " + state.currentWind + " м/с срывает крыши (дом и хлев -" + base + "%, теплица -" + ghWear + "%)!");
+  if (w.flood) log("🌊 Половодье подтопило хлев (-" + (base + barnFlood) + "% прочности).");
+}
+
+function isPlotWatered(plot, openAir) {
+  return plot.watered || state.hasElf || (state.worker.hired && state.worker.autoWater) || (openAir && isRaining());
+}
+
+function growthStep(plot, openAir) {
+  const w = weather();
+  const watered = isPlotWatered(plot, openAir);
+  const ghBroken = !openAir && state.condition.greenhouse < 40;
+  let step = TUNE.growBase;
+  if (state.currentTemp < 10) step -= 0.2;
+  if (ghBroken) step -= 0.2;
+  if ((openAir || ghBroken) && state.currentWind >= 14 && !watered) step -= 0.1;
+  if (watered) step += TUNE.growWater;
+  if (plot.fertilized) step += TUNE.growFert;
+  if (openAir) {
+    if (w.dry === 1 && !watered) step -= 0.2;
+    if (w.dry === 2) step -= watered ? 0.2 : 0.4;
+    if (w.storm) step -= 0.3;
+    if (w.flood) step -= 0.2;
+    if (state.currentTemp >= 28 && !watered) step -= 0.2;
+  }
+  return Math.max(0.1, round1(step * TUNE.growMult));
+}
+
+function openAirLoss(plot) {
+  const w = weather();
+  if (state.currentTemp < -2) return "посевы вымерзли!";
+  if (w.storm && Math.random() < STORM_LOSS_CHANCE) return "ураган вырвал и унёс посадки!";
+  if (w.flood && Math.random() < FLOOD_LOSS_CHANCE) return "половодье смыло посадки!";
+  if (w.dry === 2 && Math.random() < (isPlotWatered(plot, true) ? DROUGHT_LOSS_WATERED : DROUGHT_LOSS_DRY)) return "посадки засохли от небывалой жары!";
+  return "";
+}
+
+function growFields() {
+  state.fields.forEach(function(f, i) {
+    if (!f.unlocked) return;
+    if (!f.crop) { growWeeds(f); return; }
+    const lost = openAirLoss(f);
+    if (lost) { log("⚠️ Поле №" + (i + 1) + ": " + lost); Object.assign(f, { crop: null, progress: 0, watered: false, fertilized: false }); return; }
+    f.progress = Math.min(5, round1(f.progress + growthStep(f, true)));
+    f.watered = false;
+  });
+}
+
+function growGreenhouse() {
+  const gp = state.ghPlot;
+  if (!state.hasGreenhouse || !gp.type) return;
+  if (weather().storm && state.condition.greenhouse < 50 && Math.random() < 0.15) {
+    state.ghPlot = emptyGreenhouse();
+    log("🌪️ Ураган выбил стёкла теплицы – растения погибли!");
+    return;
+  }
+  if (state.condition.greenhouse < 25 && state.currentTemp < -5) {
+    state.ghPlot = emptyGreenhouse();
+    log("❄ В разбитой теплице всё вымерзло! Чините стёкла вовремя.");
+    return;
+  }
+  const max = gp.type === 'veggies' ? 3 : 6;
+  gp.progress = Math.min(max, round1(gp.progress + growthStep(gp, false)));
+  gp.age++;
+  if (isPlotWatered(gp, false)) gp.wetTurns++;
+  gp.watered = false;
+  gp.cucPickedTurn = false;
+  gp.tomPickedTurn = false;
+  if (gp.type === 'veggies' && getMonthIdx() >= 7) {
+    state.ghPlot = emptyGreenhouse();
+    state.inv.hay += 2;
+    log("Сезон огурцов и помидоров завершён – кусты убраны на сено (+2).");
+  }
+}
+
+function growWeeds(p) {
+  p.weed = Math.min(1, p.weed || 0);
+  if (p.weed < 1 && state.currentTemp >= WEED_MIN_TEMP) {
+    p.weedWait = (p.weedWait || 0) + 1;
+    if (p.weedWait >= WEED_GROW_TURNS) { p.weed = 1; p.weedWait = 0; }
+  }
+  if (!state.worker.hired || !state.worker.autoWater || p.weed < 1) return;
+  mowPlot(p);
+  log("🧑‍🌾 Помощник скосил траву на пустом участке (+" + WEED_HAY + " сено).");
+}
+
+function growBeds() {
+  state.beds.forEach(function(b, i) {
+    if (!b.crop) { growWeeds(b); return; }
+    const lost = openAirLoss(b);
+    if (lost) { log("⚠️ Грядка " + (i + 1) + ": " + lost); Object.assign(b, { crop: null, progress: 0, watered: false, fertilized: false, greenCuts: 0 }); return; }
+    b.progress = Math.min(bedMaxSteps(b), round1(b.progress + growthStep(b, true)));
+    b.watered = false;
+  });
+}
+
+function applyHail() {
+  const season = seasonOfTurn(state.turn);
+  if (weather().extreme || (season !== 'spring' && season !== 'summer') || Math.random() >= TUNE.hailChance) return;
+  const hit = state.beds.filter(function(b) { return b.crop && b.progress < bedMaxSteps(b); });
+  if (!hit.length) return;
+  hit.forEach(function(b) { b.progress = Math.max(0, round1(b.progress - 1)); });
+  log("🌨 Прошёл град – побиты всходы на грядках (" + hit.length + " шт.).");
+}
+
+function processAppleTree() {
+  const tree = state.appleTree;
+  if (!tree.exists || tree.ageYears < 1) return;
+  const w = weather();
+  const m = getMonthIdx();
+  if (m >= 3 && m <= 5 && state.currentTemp >= 17 && !w.storm && w.dry !== 2) tree.summerScore++;
+  if (state.turn !== 13) return;
+  if (state.year === tree.restingYear) { state.freshCrop.apple += 1; log("Яблоня отдыхает (раз в 5 лет) – собрана 1 корзина свежих яблок."); return; }
+  const apples = Math.max(3, tree.summerScore + 2);
+  state.freshCrop.apple += apples;
+  flyToHouse(plotRect('tree', 0), 'apple', apples);
+  log("Осенний сбор яблок: +" + apples + " корзин!");
+}
+
+function processMice() {
+  if (!state.hasKneazle && Math.random() < 0.3 && state.inv.wheat > 1) { state.inv.wheat--; log("Мыши на складе съели мешок пшеницы. Купите кота-жмыра!"); }
+  else if (state.hasKneazle && Math.random() < 0.25) { state.yearStats.rats++; log("🐈 Кот-жмыр поймал мышь у амбара и принёс к порогу!"); }
+}
+
+function checkRuins() {
+  const c = state.condition;
+  if (state.hasGreenhouse && c.greenhouse <= 0) collapseGreenhouse();
+  if (!state.barnRuined && c.barn <= 0) collapseBarn();
+}
+
+function collapseGreenhouse() {
+  state.hasGreenhouse = false;
+  state.ghPlot = emptyGreenhouse();
+  state.beds.push(Object.assign(newBed(), { ruin: true }), Object.assign(newBed(), { ruin: true }));
+  log("🏚 Теплица рухнула, весь урожай в ней пропал! На её месте остались две обычные грядки.");
+  showModal("Теплица рухнула!", "<p>Стёкла не выдержали: теплица разрушена, весь урожай в ней пропал.</p><p>На её месте остались две обычные грядки (№9 и №10) – на них можно растить то же, что и на остальных. Новую теплицу можно построить за <b>80 S</b>, когда обе грядки свободны.</p>");
+}
+
+function collapseBarn() {
+  state.barnRuined = true;
+  state.cows = [];
+  state.chickens = [];
+  state.livestockSale = { chicks: 0, calves: 0 };
+  log("🏚 Хлев рухнул! Все коровы и куры разбежались.");
+  showModal("Хлев рухнул!", "<p>Хлев развалился, и весь скот разбежался: коровы и куры пропали.</p><p>Отстроить новый хлев можно за <b>70 S</b> в панели построек, после этого скот снова можно покупать на ярмарке.</p>");
+}
+
+function checkBuildingWarnings() {
+  warnBuilding('barn', 'barnWarned', !state.barnRuined, "Хлев скоро развалится!",
+    "<p>Прочность хлева упала до <b>#%</b>. Если она дойдёт до 0%, хлев рухнет, а коровы и куры разбегутся.</p><p>Почините хлев в панели построек!</p>");
+  warnBuilding('greenhouse', 'ghWarned', state.hasGreenhouse, "Теплица скоро развалится!",
+    "<p>Прочность теплицы упала до <b>#%</b>. Если она дойдёт до 0%, стёкла рухнут, а урожай в ней пропадёт.</p><p>Почините теплицу в панели построек!</p>");
+}
+
+function warnBuilding(type, flag, exists, title, text) {
+  const level = state.condition[type];
+  if (!exists || level > BUILDING_WARN_LEVEL) { state[flag] = false; return; }
+  if (state[flag] || level <= 0) return;
+  state[flag] = true;
+  showModal(title, text.replace('#', level));
+}
+
+function checkHouseCollapse() {
+  const house = state.condition.house;
+  if (house <= 0) { loseGame(); return; }
+  if (house > HOUSE_WARN_LEVEL) { state.houseWarned = false; return; }
+  if (state.houseWarned) return;
+  state.houseWarned = true;
+  showModal("Дом трещит по швам!", "<p>Прочность дома упала до <b>" + house + "%</b>. Если она дойдёт до 0%, дом рухнет – и игра будет проиграна.</p><p>Срочно чините постройки!</p>");
+}
+
+function loseGame() {
+  state.gameOver = true;
+  const s = state.stats;
+  showModal("Поражение: дом развалился",
+    "<p>Мы проиграли. Хозяйство довели до того, что дом рухнул – жить в поместье больше негде.</p>" +
+    "<p>Продержались до: <b>" + MONTHS[getMonthIdx()] + " " + currentCalendarYear() + " г.</b></p>" +
+    "<p>Контрактов выполнено: " + s.contractsDone + ", провалено: " + s.contractsFailed + ".</p>",
+    '<button class="btn-reset" onclick="resetSave()">Новая игра</button>');
+}
+
+function finishGame() {
+  state.gameOver = true;
+  recordYearEnd();
+  const worth = calcNetWorth();
+  const galleons = worth / KNUTS_PER_GALLEON;
+  const rank = FINAL_RANKS.find(function(r) { return galleons < r.below; }).title;
+  showModal("Итоги 7-летней кампании (1946–1953)!", buildFinalHtml(worth, galleons, rank),
+    '<button class="btn-next" onclick="closeModal()">Понятно</button> <button class="btn-reset" onclick="resetSave()">Новая игра</button>');
+  render();
+}
+
+const CHICKEN_LIMIT = 10;
+const COW_LIMIT = 6;
+const CALF_GROW_TURNS = 12;
+const ROOSTER_CHANCE = 0.2;
+const BULL_CHANCE = 0.35;
+const NO_SALE_CHANCE = 0.15;
+const CHICK_PRICE = 145;
+const CALF_PRICE = 1595;
+const CHICK_FEED_SHARE = 0.5;
+const HATCH_MIN_WHEAT = 10;
+const HATCH_MIN_TEMP = 10;
+const BROOD_TURNS = 4;
+const NURSE_TURNS = 6;
+const CALVING_MIN_BARN = 60;
+const CALVING_MIN_HAY = 20;
+const CALVING_CHANCE = 0.6;
+const SALE_MONTHS = [1, 2, 6];
+const SALE_START_TURNS = [3, 13];
+const AUTUMN_TURN = 13;
+const COW_MEAT = 6;
+const CALF_MEAT = 3;
+
+function isAdult(a) { return absTurn() >= a.matureAbs; }
+function isResting(a) { return a.restUntil > absTurn(); }
+function isLayingHen(a) { return isAdult(a) && a.sex === 'f' && !isResting(a); }
+function isMilkCow(a) { return isAdult(a) && a.sex === 'f' && !isResting(a); }
+function hasAdultMale(herd) { return herd.some(function(a) { return isAdult(a) && a.sex === 'm'; }); }
+function herdOf(kind) { return kind === 'cow' ? state.cows : state.chickens; }
+function isSaleOpen() { return SALE_MONTHS.includes(getMonthIdx()); }
+function chickMatureAbs() { return state.turn < AUTUMN_TURN ? (state.year - 1) * TURNS_PER_YEAR + AUTUMN_TURN : state.year * TURNS_PER_YEAR + 1; }
+
+function newAnimal(kind, matureAbs) {
+  const herd = herdOf(kind);
+  const hasMale = herd.some(function(a) { return a.sex === 'm'; });
+  const chance = kind === 'cow' ? BULL_CHANCE : ROOSTER_CHANCE;
+  const animal = { id: state.animalSeq++, sex: !hasMale && Math.random() < chance ? 'm' : 'f', matureAbs: matureAbs, restUntil: 0, bredYear: 0, revealed: matureAbs <= 0 };
+  herd.push(animal);
+  return animal;
+}
+
+function stockStartingAnimals(region) {
+  state.animalSeq = 1;
+  for (let i = 0; i < region.cows; i++) newAnimal('cow', 0).sex = 'f';
+  for (let i = 0; i < region.chickens; i++) newAnimal('chicken', 0).sex = 'f';
+}
+
+
+function saleSize(min, max) {
+  if (Math.random() < NO_SALE_CHANCE) return 0;
+  return weather().extreme ? 1 : randInt(min, max);
+}
+
+function processLivestock() {
+  if (SALE_START_TURNS.includes(state.turn)) {
+    state.livestockSale = { chicks: saleSize(2, 3), calves: saleSize(1, 2) };
+    const s = state.livestockSale;
+    log(s.chicks + s.calves > 0 ? "🛒 Открылась ярмарка скота: цыплят " + s.chicks + ", телят " + s.calves + "." : "🛒 Ярмарка скота пуста – в такую погоду никто не везёт молодняк.");
+  }
+  if (!isSaleOpen()) state.livestockSale = { chicks: 0, calves: 0 };
+  revealGrownAnimals();
+  hatchChicks();
+  calveCows();
+  feedChickens();
+  feedCows();
+}
+
+function revealGrownAnimals() {
+  ['chicken', 'cow'].forEach(function(kind) {
+    const grown = herdOf(kind).filter(function(a) { return !a.revealed && isAdult(a); });
+    if (!grown.length) return;
+    grown.forEach(function(a) { a.revealed = true; });
+    const males = grown.filter(function(a) { return a.sex === 'm'; }).length;
+    const females = grown.length - males;
+    if (kind === 'chicken') log("🐓 Цыплята подросли: кур " + females + (males ? ", и среди них петух!" : ", петуха нет."));
+    else log("🐂 Телята подросли: тёлок " + females + (males ? ", и среди них бык!" : ", быка нет."));
+  });
+}
+
+function hatchMood() {
+  const summer = WEATHER[state.weatherPlan[state.year - 1].summer];
+  const now = weather();
+  if (now.extreme || summer.extreme) return -1;
+  return now.bad || summer.bad ? 0 : 1;
+}
+
+function hatchChicks() {
+  if (!isBreedingSeason() || state.hatchedYear === state.year) return;
+  if (state.currentTemp <= HATCH_MIN_TEMP || state.inv.wheat < HATCH_MIN_WHEAT) return;
+  const hens = state.chickens.filter(isLayingHen);
+  if (!hens.length || !hasAdultMale(state.chickens)) return;
+  state.hatchedYear = state.year;
+  const space = CHICKEN_LIMIT - state.chickens.length;
+  if (space <= 0) { log("Куры хотели вывести цыплят, но в курятнике нет места (максимум " + CHICKEN_LIMIT + ")."); return; }
+  const mood = hatchMood();
+  const wanted = hens.reduce(function(sum) { return sum + Math.max(0, randInt(1, 2) + mood); }, 0);
+  const count = Math.min(space, wanted);
+  if (!count) { log("🐔 Куры чуют недоброе лето и не сели на яйца."); return; }
+  const brooding = hens.slice(0, Math.ceil(count / 2));
+  brooding.forEach(function(h) { h.restUntil = absTurn() + BROOD_TURNS; });
+  const matureAbs = chickMatureAbs();
+  for (let i = 0; i < count; i++) newAnimal('chicken', matureAbs);
+  log("🐣 Вылупились цыплята: +" + count + "! Кур-наседок: " + brooding.length + " – пока не несут яйца.");
+}
+
+function isBreedingSeason() {
+  const m = getMonthIdx();
+  return m >= BREEDING_FIRST_MONTH && m <= BREEDING_LAST_MONTH;
+}
+
+function canCalveNow() {
+  const w = weather();
+  return isBreedingSeason() && state.condition.barn >= CALVING_MIN_BARN && !w.storm && !w.flood && state.inv.hay >= CALVING_MIN_HAY;
+}
+
+function breedableCows() {
+  return state.cows.filter(function(c) { return isAdult(c) && c.sex === 'f' && c.bredYear !== state.year; });
+}
+
+function giveBirth(cow) {
+  cow.bredYear = state.year;
+  cow.restUntil = absTurn() + NURSE_TURNS;
+  newAnimal('cow', absTurn() + CALF_GROW_TURNS);
+}
+
+function visitNeighborBull() {
+  const cows = breedableCows();
+  if (state.neighborBullYear === state.year || !cows.length || state.cows.length >= COW_LIMIT) return;
+  state.neighborBullYear = state.year;
+  if (Math.random() >= NEIGHBOR_BULL_CHANCE) return;
+  giveBirth(pick(cows));
+  log("🐂 Корова пообщалась с быком соседей и родила телёнка!");
+  showModal("Бык с соседней фермы", "<p>Ваша корова пообщалась с быком соседей, и в хлеву родился телёнок! Молоко этой коровы теперь идёт телёнку.</p>");
+}
+
+function calveCows() {
+  if (!canCalveNow()) return;
+  if (!hasAdultMale(state.cows)) { visitNeighborBull(); return; }
+  let born = 0;
+  breedableCows().forEach(function(c) {
+    if (state.cows.length >= COW_LIMIT || Math.random() >= CALVING_CHANCE) return;
+    giveBirth(c);
+    born++;
+  });
+  if (born) log("🐄 В хлеву пополнение, телят: +" + born + ". Молоко этих коров теперь идёт телятам.");
+}
+
+function removeAnimal(kind, animal) {
+  const herd = herdOf(kind);
+  herd.splice(herd.indexOf(animal), 1);
+}
+
+function chickenGrainNeed() {
+  const flock = state.chickens;
+  const w = weather();
+  const adults = flock.filter(isAdult).length;
+  const mult = (state.currentTemp <= -14 ? 1.5 : (isStallSeason() ? 1.0 : 0.5)) + (w.bad || w.extreme ? 0.25 : 0);
+  return round2((adults + (flock.length - adults) * CHICK_FEED_SHARE) * mult);
+}
+
+function isIndoorFeeding() { return isStallSeason() || weather().dry === 2; }
+function adultCowHayNeed() { return state.currentTemp <= -14 ? 2 : 1; }
+
+function cowHayNeed() {
+  if (!isIndoorFeeding()) return 0;
+  return state.cows.reduce(function(sum, cow) { return sum + (isAdult(cow) ? adultCowHayNeed() : 1); }, 0);
+}
+
+function hayShortage() {
+  const grainShortage = Math.max(0, chickenGrainNeed() * HAY_WARN_TURNS - state.feeder - state.inv.wheat);
+  return Math.ceil(round2(cowHayNeed() * HAY_WARN_TURNS + grainShortage - state.inv.hay));
+}
+
+function hayWarningHtml() {
+  const shortage = hayShortage();
+  return shortage > 0 ? '<div class="down">⚠ Сена не хватит на ближайшие ' + HAY_WARN_TURNS + ' хода: нужно ещё ' + shortage + ' тюк.</div>' : '';
+}
+
+function layEggs() {
+  if (state.currentTemp <= -14 && state.condition.barn < 50) return 0;
+  const perHen = (isStallSeason() ? 1 : 2) * (weather().dry === 2 ? 0.5 : 1);
+  const total = round2(state.eggFrac + state.chickens.filter(isLayingHen).length * perHen);
+  const eggs = Math.floor(total);
+  state.eggFrac = round2(total - eggs);
+  return eggs;
+}
+
+function feedChickens() {
+  const flock = state.chickens;
+  if (!flock.length) return;
+  const need = chickenGrainNeed();
+  const units = Math.ceil(round2(need - state.feeder));
+  const fromWheat = Math.min(Math.max(0, units), state.inv.wheat);
+  const fromHay = Math.max(0, units) - fromWheat;
+  if (fromHay > state.inv.hay) {
+    const victim = flock[flock.length - 1];
+    removeAnimal('chicken', victim);
+    if (!isAdult(victim)) { log("⚠️ СООБЩЕНИЕ РАБОТНИКА: «Ни зерна, ни сена! Цыплёнок не пережил голод.»"); return; }
+    addFreshBatch('chickenMeat', 1);
+    log("⚠️ СООБЩЕНИЕ РАБОТНИКА: «Ни зерна, ни сена! Пришлось забить птицу на мясо (+1 курятина).»");
+    return;
+  }
+  state.inv.wheat -= fromWheat;
+  state.inv.hay -= fromHay;
+  state.feeder = round2(state.feeder + fromWheat + fromHay - need);
+  addFreshBatch('egg', layEggs());
+  if (fromHay > 0) log("Пшеница закончилась – куры подъели " + fromHay + " тюк. сена!");
+}
+
+function feedNeedText() {
+  const grain = chickenGrainNeed();
+  const hay = cowHayNeed();
+  const parts = [];
+  if (grain > 0) parts.push('куры ' + grain + ' зерна');
+  if (hay > 0) parts.push('коровы ' + hay + ' сена');
+  return parts.join(', ');
+}
+
+function feedCows() {
+  const w = weather();
+  const indoor = isIndoorFeeding();
+  const hayNeed = adultCowHayNeed();
+  state.cows.slice().reverse().forEach(function(cow) {
+    const need = isAdult(cow) ? hayNeed : 1;
+    if (indoor && state.inv.hay < need) {
+      const meat = isAdult(cow) ? COW_MEAT : CALF_MEAT;
+      removeAnimal('cow', cow);
+      addFreshBatch('meat', meat);
+      log("⚠️ СООБЩЕНИЕ РАБОТНИКА: «Сено кончилось! Пришлось забить " + (isAdult(cow) ? "корову" : "телёнка") + " на мясо (+" + meat + " свеж. говядины).»");
+      return;
+    }
+    if (indoor) state.inv.hay -= need;
+    if (isMilkCow(cow)) addFreshBatch('milk', indoor ? (state.condition.barn > 50 ? 2 : 1) : (w.dry === 1 ? 2 : 3));
+  });
+}
+
+function buyAnimal(kind) {
+  const key = kind === 'cow' ? 'calves' : 'chicks';
+  const price = kind === 'cow' ? CALF_PRICE : CHICK_PRICE;
+  const limit = kind === 'cow' ? COW_LIMIT : CHICKEN_LIMIT;
+  const sale = state.livestockSale;
+  if (state.barnRuined || !isSaleOpen() || sale[key] <= 0 || state.money < price || herdOf(kind).length >= limit) return;
+  state.money -= price;
+  sale[key]--;
+  newAnimal(kind, kind === 'cow' ? absTurn() + CALF_GROW_TURNS : chickMatureAbs());
+  log(kind === 'cow' ? "Куплен телёнок. Бычок или тёлочка – станет ясно через полгода." : "Куплен цыплёнок. Кем он вырастет, пока не видно.");
+  render();
+}
+
+function animalTitle(kind, a) {
+  if (!isAdult(a)) return (kind === 'cow' ? 'Телёнок' : 'Цыплёнок') + ', растёт до ' + absTurnLabel(a.matureAbs);
+  if (kind === 'cow') return a.sex === 'm' ? 'Бык' : (isResting(a) ? 'Корова (кормит телёнка)' : 'Корова дойная');
+  return a.sex === 'm' ? 'Петух' : (isResting(a) ? 'Курица-наседка' : 'Курица-несушка');
+}
+
+function meatYield(kind, a) { return kind === 'chicken' ? 1 : (isAdult(a) ? COW_MEAT : CALF_MEAT); }
+
+function butcherAnimal(kind, id) {
+  const animal = herdOf(kind).find(function(a) { return a.id === id; });
+  if (!animal || (kind === 'chicken' && !isAdult(animal))) return;
+  const title = animalTitle(kind, animal).split(',')[0];
+  if (!confirm("Пустить на мясо: " + title + "?")) return;
+  const meat = meatYield(kind, animal);
+  removeAnimal(kind, animal);
+  addFreshBatch(kind === 'cow' ? 'meat' : 'chickenMeat', meat);
+  log(title + " – на мясо (+" + meat + " " + (kind === 'cow' ? "свеж. говядины" : "свеж. курятина") + ").");
+  render();
+}
+
+function herdRows(kind) {
+  const groups = {};
+  herdOf(kind).forEach(function(a) {
+    const title = animalTitle(kind, a);
+    (groups[title] = groups[title] || []).push(a);
+  });
+  return Object.keys(groups).map(function(title) {
+    const list = groups[title];
+    const first = list[0];
+    const canButcher = kind === 'cow' || isAdult(first);
+    const meatName = kind === 'cow' ? 'говядины' : 'курятины';
+    return '<div class="herd-row"><span>' + title + (list.length > 1 ? ' ×' + list.length : '') + '</span>' +
+      (canButcher ? '<button onclick="butcherAnimal(\'' + kind + '\', ' + first.id + ')">На мясо (+' + meatYield(kind, first) + ' ' + meatName + ')</button>' : '') + '</div>';
+  }).join('');
+}
+
+function livestockHtml(feedMode) {
+  const sale = state.livestockSale;
+  const open = isSaleOpen();
+  const saleHtml = state.barnRuined ? '<div class="down">🏚 Хлев разрушен, скот разбежался. Отстройте хлев (70 S) в панели построек.</div>' : open
+    ? '<div class="herd-sale">🛒 <b>Ярмарка скота:</b> цыплят ' + sale.chicks + ', телят ' + sale.calves + '<br>' +
+      moneyButton("buyAnimal('chicken')", CHICK_PRICE, 'Купить цыплёнка (5 S)', sale.chicks <= 0 || state.chickens.length >= CHICKEN_LIMIT) + ' ' +
+      moneyButton("buyAnimal('cow')", CALF_PRICE, 'Купить телёнка (55 S)', sale.calves <= 0 || state.cows.length >= COW_LIMIT) + '</div>'
+    : '<div class="muted">Молодняк продают только в апреле–мае и в сентябре. Кто вырастет – петух или курица, бык или тёлка – видно только у взрослых.</div>';
+  return hayWarningHtml() + '<div><b>🐄 Коровы:</b> ' + state.cows.length + '/' + COW_LIMIT + ' – <i>' + feedMode + '</i>' + herdRows('cow') + '</div>' +
+    '<div style="margin-top:5px;"><b>🐔 Куры:</b> ' + state.chickens.length + '/' + CHICKEN_LIMIT + ' (едят зерно, затем сено' + (state.feeder > 0 ? '; в кормушке: ' + state.feeder + ' мешка пшеницы' : '') + ')' + herdRows('chicken') + '</div>' +
+    saleHtml;
+}
+
+const CANVAS_W = 640;
+const CANVAS_H = 320;
+const CANVAS_SCALE = 2;
+const ICON_VIEW = 24;
+const ACCIO_FLIGHT_MS = 1100;
+const SPARK_MS = 450;
+const HOUSE_DOOR = { x: 80, y: 118 };
+const HOUSE_RECT = { x: 16, y: 8, w: 128, h: 128 };
+const GH_RECT = { x: 228, y: 12, w: 64, h: 128 };
+const GH_FRAME = 4;
+const GH_PANE_COLS = 4;
+const GH_PANE_ROWS = 8;
+const GH_GLASS_STAGES = [{ upTo: 15, share: 0.9 }, { upTo: 30, share: 0.5 }, { upTo: 59, share: 0.2 }];
+const GLASS_RGB = '140,205,255';
+const WOOD_COLOR = '#6e4726';
+const BED_COLUMNS = 4;
+const KNEAZLE_RANGE = 194;
+const KNEAZLE_FRAME_MS = 400;
+const PATH_Y = 286;
+const ANIM_CYCLES = 3;
+const ANIM_CYCLE_MS = 1200;
+const IMG_DIR = 'img/';
+const IMG_CHECK_MS = 1500;
+const IMG_RENDER_DELAY_MS = 150;
+const SMOKE_POINTS = { cottage: [[91, 9]], hogsmeade: [[96, 15]], manor: [[46, 11], [88, 18]] };
+const SMOKE_WEAK_RATE = 0.003;
+const SMOKE_STRONG_RATE = 0.009;
+const SMOKE_LIFE_MS = 2400;
+const SMOKE_RISE_WEAK = 0.02;
+const SMOKE_RISE_STRONG = 0.03;
+const SMOKE_DRIFT_BASE = 0.004;
+const SMOKE_DRIFT_WIND = 0.0008;
+const SMOKE_MAX_PUFFS = 90;
+const HOUSE_KEYS = ['cottage', 'hogsmeade', 'manor'];
+const TREE_NAMES = ['tree_spring', 'tree_summer', 'tree_autumn', 'tree_winter', 'tree_apples', 'tree_sapling', 'tree_stump'];
+const FRAMED_KEYS = ['cow', 'calf', 'bull', 'chicken', 'rooster', 'chick', 'kneazle', 'elf', 'worker'];
+const BUILDING_KEYS = ['cellar', 'oven', 'cheese'];
+const BED_CROP_KEYS = ['potato', 'carrot', 'pumpkin', 'onion', 'wheat'];
+const FIELD_CROP_KEYS = ['wheat', 'potato'];
+const GH_CROP_KEYS = ['mandrake'];
+const GH_VEG_KEYS = ['cucumber', 'tomato'];
+const GH_VEG_STAGES = [0, 1, 2, 3];
+const GH_CUCUMBER_START_MONTH = 3;
+const GH_TOMATO_START_MONTH = 4;
+const ONION_CUT_IMAGE = 'crop_onion_cut';
+const ONION_GREEN_READY = [2, 4];
+const OVEN_X = 364;
+const OVEN_SMOKE_MS = 5000;
+const OVEN_SMOKE_SPRITE = [36, 3];
+const OVEN_SMOKE_PIXEL = [44, 8];
+const SNOW_TOP_ALPHA = 0.5;
+const SNOW_VEIL_ALPHA = 0.16;
+const SNOW_FADE_AT = 0.45;
+const GH_SNOW_SHARE = 0.5;
+const ROOF_SNOW_COLOR = '#f3f7fb';
+const ROOF_SNOW_SHADE = '#bfd0e3';
+const ROOF_SNOW = {
+  cellar: [[48, 21, 24, 5], [40, 26, 40, 4], [34, 31, 20, 4], [70, 31, 20, 4], [32, 41, 12, 4], [84, 41, 12, 4]],
+  oven: [[58, 6, 30, 4], [40, 43, 16, 4], [86, 49, 12, 4]],
+  cheese: [[61, 15, 18, 3], [30, 22, 14, 4], [44, 26, 14, 4], [58, 30, 12, 4], [70, 35, 12, 4], [80, 42, 14, 4], [62, 50, 16, 4], [86, 52, 18, 4], [106, 58, 16, 4]]
+};
+let ovenSmokeUntil = 0;
+const CROP_STAGES = [0, 1, 2];
+const ANIMAL_TITLES = { cow: 'Корова', calf: 'Телёнок', bull: 'Бык', chicken: 'Курица', rooster: 'Петух', chick: 'Цыплёнок', kneazle: 'Кот-жмыр', elf: 'Домовой эльф', worker: 'Помощник' };
+const BUILDING_TITLES = { cellar: 'Погреб-ледник', oven: 'Печь', cheese: 'Сыроварня' };
+const ICON_ORDER = Object.keys(ITEM_NAMES);
+const GROUND_COLORS = { spring: '#3a6b2b', summer: '#4f7a2a', autumn: '#8a6d30', winter: '#dce6f2' };
+const CROP_COLORS = { potato: '#c8a165', carrot: '#ff8c2a', pumpkin: '#e8641a', onion: '#e8c07a', wheat: '#f2d046', fieldPotato: '#c8a165', cucumber: '#46b356', tomato: '#ff4b3a', mandrake: '#b06ad0' };
+
+const images = {};
+let gfxMode = localStorage.getItem(GFX_KEY) || 'pixel';
+let imagesRequested = false;
+let renderTimer = null;
+let hitAreas = [];
+let ghHover = false;
+let smokePuffs = [];
+let turnAnimStart = 0;
+let particles = [];
+let weatherDrops = [];
+let accioGlowUntil = 0;
+let lastFrameTime = 0;
+
+function buildImageNames() {
+  const names = ['bed_empty', 'bed_weed', 'field_empty', 'field_locked', 'greenhouse_beds'].concat(TREE_NAMES);
+  HOUSE_KEYS.forEach(h => SEASONS.forEach(s => names.push('house_' + h + '_' + s)));
+  SEASONS.forEach(s => names.push('ground_' + s));
+  CROP_STAGES.forEach(st => {
+    BED_CROP_KEYS.forEach(c => names.push('crop_' + c + '_' + st));
+    FIELD_CROP_KEYS.forEach(c => names.push('field_' + c + '_' + st));
+    GH_CROP_KEYS.forEach(c => names.push('gh_' + c + '_' + st));
+  });
+  GH_VEG_KEYS.forEach(v => GH_VEG_STAGES.forEach(st => names.push('gh_' + v + '_' + st)));
+  names.push(ONION_CUT_IMAGE);
+  FRAMED_KEYS.forEach(k => [0, 1].forEach(f => names.push(k + '_' + f)));
+  BUILDING_KEYS.forEach(b => names.push('building_' + b));
+  return names.concat(ICON_ORDER.map(k => 'item_' + k));
+}
+
+function renderSoon() {
+  if (renderTimer) return;
+  renderTimer = setTimeout(function() { renderTimer = null; if (state) render(); }, IMG_RENDER_DELAY_MS);
+}
+
+function loadSprites() {
+  if (imagesRequested) return;
+  imagesRequested = true;
+  buildImageNames().forEach(function(name) {
+    const img = new Image();
+    img.onload = function() { images[name] = img; renderSoon(); };
+    img.src = IMG_DIR + name + '.png';
+  });
+}
+
+function useSprites() { return gfxMode === 'sprite'; }
+function hasImage(name) { return useSprites() && !!images[name]; }
+
+function toggleGfx() {
+  gfxMode = useSprites() ? 'pixel' : 'sprite';
+  localStorage.setItem(GFX_KEY, gfxMode);
+  if (useSprites()) {
+    loadSprites();
+    setTimeout(warnIfNoImages, IMG_CHECK_MS);
+  }
+  render();
+}
+
+function warnIfNoImages() {
+  if (!useSprites() || Object.keys(images).length > 0) return;
+  openViewer('<p>Картинки не найдены. Положите файлы в папку <b>img</b> рядом с игрой. Пока их нет, игра рисует пиксели.</p>');
+}
+
+function openViewer(html) {
+  document.getElementById('viewer-body').innerHTML = html;
+  document.getElementById('viewer-modal').style.display = 'flex';
+}
+function closeViewer() { document.getElementById('viewer-modal').style.display = 'none'; }
+
+function showImage(name, title) {
+  const names = [].concat(name).filter(function(n) { return images[n]; });
+  if (!names.length) return;
+  const caption = title || ITEM_NAMES[names[0].replace('item_', '')] || '';
+  const pictures = names.map(function(n) { return '<img src="' + IMG_DIR + n + '.png" alt="">'; }).join('');
+  openViewer('<div class="viewer-stack">' + pictures + '</div>' + (caption ? '<div><b>' + caption + '</b></div>' : ''));
+}
+
+function iconHtml(item) {
+  const name = 'item_' + item;
+  if (hasImage(name)) return '<img class="ico ico-img" src="' + IMG_DIR + name + '.png" alt="" onclick="showImage(\'' + name + '\')">';
+  return '<span class="ico ico-pixel" style="background:' + (ITEM_COLORS[item] || '#999') + '"></span>';
+}
+
+function paintBox(ctx, name, x, y, w, h, fallback) {
+  const img = hasImage(name) ? images[name] : null;
+  if (!img) { fallback(ctx, x, y, w, h); return; }
+  const scale = Math.min(w / img.width, h / img.height);
+  const dw = img.width * scale;
+  const dh = img.height * scale;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+function paint(ctx, name, x, y, size, fallback) { paintBox(ctx, name, x, y, size, size, fallback); }
+function px(ctx, color, x, y, w, h) { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); }
+
+function addHit(name, rect, title) { hitAreas.push({ names: [].concat(name), x: rect.x, y: rect.y, w: rect.w, h: rect.h, title: title }); }
+function inRect(p, r) { return p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h; }
+function hitAt(p) {
+  for (let i = hitAreas.length - 1; i >= 0; i--) if (hitAreas[i].names.some(function(n) { return images[n]; }) && inRect(p, hitAreas[i])) return hitAreas[i];
+  return null;
+}
+function canvasPoint(canvas, e) {
+  const box = canvas.getBoundingClientRect();
+  return { x: (e.clientX - box.left) * CANVAS_W / box.width, y: (e.clientY - box.top) * CANVAS_H / box.height };
+}
+
+function setupCanvasEvents() {
+  const canvas = document.getElementById('farmCanvas');
+  canvas.addEventListener('mousemove', function(e) {
+    const p = canvasPoint(canvas, e);
+    ghHover = !!state && state.hasGreenhouse && inRect(p, GH_RECT);
+    canvas.style.cursor = useSprites() && hitAt(p) ? 'zoom-in' : '';
+  });
+  canvas.addEventListener('mouseleave', function() { ghHover = false; canvas.style.cursor = ''; });
+  canvas.addEventListener('click', function(e) {
+    if (!useSprites()) return;
+    const hit = hitAt(canvasPoint(canvas, e));
+    if (hit) showImage(hit.names, hit.title);
+  });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeViewer(); });
+}
+
+function animBeat(time, offset) {
+  const elapsed = time - turnAnimStart;
+  if (elapsed < 0 || elapsed > ANIM_CYCLES * ANIM_CYCLE_MS) return 0;
+  return (Math.floor(elapsed / (ANIM_CYCLE_MS / 2)) + offset) % 2;
+}
+
+function plotRect(kind, idx) {
+  if (kind === 'field') return { x: 16, y: 152 + idx * 72, w: 192, h: 64 };
+  if (kind === 'bed') return { x: 228 + (idx % BED_COLUMNS) * 68, y: 152 + Math.floor(idx / BED_COLUMNS) * 72, w: 64, h: 64 };
+  if (kind === 'tree') return { x: 156, y: 76, w: 64, h: 64 };
+  return { x: 228, y: 76, w: 64, h: 64 };
+}
+function ruinIndex(i) { return state.beds.slice(0, i).filter(function(b) { return b.ruin; }).length; }
+function bedRect(i) {
+  if (!state.beds[i].ruin) return plotRect('bed', i);
+  return { x: GH_RECT.x, y: GH_RECT.y + ruinIndex(i) * 64, w: 64, h: 64 };
+}
+function bedLabel(i) { return 'Грядка ' + (state.beds[i].ruin ? MAX_BEDS + 1 + ruinIndex(i) : i + 1); }
+function currentSeason() { return state.currentTemp <= 0 ? 'winter' : seasonOfTurn(state.turn); }
+function cropStage(progress, max) { return progress >= max ? 2 : (progress >= max / 2 ? 1 : 0); }
+function onionView(b) {
+  if (b.progress >= 6) return { name: 'crop_onion_2', stage: 2 };
+  const readyAt = ONION_GREEN_READY[b.greenCuts];
+  if (readyAt !== undefined && b.progress >= readyAt) return { name: 'crop_onion_1', stage: 1 };
+  if (b.greenCuts > 0) return { name: ONION_CUT_IMAGE, stage: 0 };
+  return { name: 'crop_onion_0', stage: 0 };
+}
+
+function pixelHouse(ctx, x, y, season) {
+  const roof = season === 'winter' ? '#eef3f8' : '#8c3b2b';
+  const region = REGIONS[state.region].sprite;
+  if (region === 'cottage') {
+    px(ctx, '#8c6f55', x + 30, y + 64, 70, 64); px(ctx, roof, x + 24, y + 56, 82, 10);
+    px(ctx, '#a07f62', x + 40, y + 30, 52, 28); px(ctx, roof, x + 34, y + 22, 64, 10);
+    px(ctx, '#957458', x + 50, y + 4, 34, 20); px(ctx, roof, x + 46, y, 42, 7);
+    px(ctx, '#ffd700', x + 44, y + 76, 10, 10); px(ctx, '#ffd700', x + 76, y + 76, 10, 10); px(ctx, '#ffd700', x + 58, y + 38, 10, 9); px(ctx, '#6b5444', x + 84, y + 8, 8, 18);
+  } else if (region === 'hogsmeade') {
+    px(ctx, '#7a7f86', x + 10, y + 58, 108, 70);
+    for (let i = 0; i < 5; i++) px(ctx, season === 'winter' ? '#eef3f8' : '#4a3b5c', x + 4 + i * 6, y + 50 - i * 9, 120 - i * 12, 10);
+    px(ctx, '#5b5f66', x + 90, y + 14, 12, 26);
+    px(ctx, '#ffd700', x + 24, y + 76, 12, 12); px(ctx, '#ffd700', x + 92, y + 76, 12, 12);
+  } else {
+    px(ctx, '#4d525a', x, y + 40, 128, 88); px(ctx, '#3a3e45', x + 4, y + 12, 22, 116); px(ctx, '#3a3e45', x + 102, y + 12, 22, 116);
+    px(ctx, season === 'winter' ? '#eef3f8' : '#23262b', x + 26, y + 30, 76, 12);
+    for (let i = 0; i < 4; i++) px(ctx, '#9fd36b', x + 34 + i * 18, y + 56, 8, 14);
+  }
+  px(ctx, '#4a2c16', HOUSE_DOOR.x - 8, y + 104, 16, 24);
+}
+
+function pixelTree(ctx, x, y, s, variant) {
+  if (variant === 'tree_stump') { px(ctx, '#5c3a21', x + 22, y + 46, 20, 12); px(ctx, '#c49a6c', x + 24, y + 46, 16, 3); return; }
+  if (variant === 'tree_sapling') { px(ctx, '#5c3a21', x + 30, y + 34, 4, 26); px(ctx, '#5fa83a', x + 22, y + 22, 20, 14); return; }
+  const crowns = { tree_spring: '#5fa83a', tree_summer: '#2d6e32', tree_autumn: '#c77d2a', tree_winter: '#b0c4de', tree_apples: '#2d6e32' };
+  px(ctx, '#5c3a21', x + 27, y + 34, 10, 28);
+  px(ctx, crowns[variant], x + 8, y + 4, 48, 34);
+  if (variant === 'tree_apples') [[14, 10], [36, 8], [24, 22], [44, 24], [16, 28]].forEach(function(p) { px(ctx, '#e74c3c', x + p[0], y + p[1], 5, 5); });
+  if (variant === 'tree_spring') [[16, 10], [40, 14], [28, 26]].forEach(function(p) { px(ctx, '#f7c6d9', x + p[0], y + p[1], 4, 4); });
+}
+
+function pixelTile(name) {
+  return function(ctx, x, y, w, h) {
+    if (name === 'field_locked') { px(ctx, '#2b241d', x + 1, y + 4, w - 2, h - 8); return; }
+    px(ctx, name.indexOf('field') === 0 ? '#4d341c' : '#3d2814', x + 2, y + 6, w - 4, h - 12);
+    for (let i = 0; i < 4; i++) px(ctx, 'rgba(0,0,0,0.22)', x + 4, y + 12 + i * 12, w - 8, 2);
+    if (name === 'bed_weed') [[8, 12], [26, 30], [44, 18], [16, 40]].forEach(function(p) { px(ctx, '#558b2f', x + p[0], y + p[1], 8, 6); });
+  };
+}
+
+function pixelCrop(crop, stage) {
+  return function(ctx, x, y) {
+    const leaf = crop === 'wheat' && stage === 2 ? '#e0b93a' : (crop === 'mandrake' ? '#3f7d3a' : '#4caf50');
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 3; col++) {
+        const cx = x + 10 + col * 18;
+        const base = y + 28 + row * 22;
+        const h = 4 + stage * 6;
+        px(ctx, leaf, cx, base - h, 6, h);
+        if (stage === 2 && crop !== 'wheat') px(ctx, CROP_COLORS[crop], cx - 1, base - 2, 8, 6);
+      }
+    }
+  };
+}
+
+function pixelCow(kind) {
+  return function(ctx, x, y) {
+    const k = kind === 'calf' ? 0.7 : 1;
+    const hide = kind === 'bull' ? '#7a4a2a' : '#ffffff';
+    px(ctx, hide, x + 10, y + 26, 40 * k, 22 * k); px(ctx, kind === 'bull' ? '#4a2c16' : '#333', x + 18, y + 30, 10 * k, 8 * k);
+    px(ctx, hide, x + 6 + 40 * k, y + 22, 12 * k, 12 * k);
+    if (kind === 'bull') { px(ctx, '#eee3c8', x + 4 + 40 * k, y + 17, 3, 6); px(ctx, '#eee3c8', x + 15 + 40 * k, y + 17, 3, 6); } px(ctx, '#ffb3b3', x + 12 + 40 * k, y + 30, 6 * k, 4 * k);
+    px(ctx, '#ddd', x + 12, y + 26 + 22 * k, 5, 8); px(ctx, '#ddd', x + 4 + 40 * k, y + 26 + 22 * k, 5, 8);
+  };
+}
+
+function pixelSmall(kind) {
+  return function(ctx, x, y) {
+    if (kind === 'chicken') { px(ctx, '#fff9c4', x + 9, y + 14, 14, 12); px(ctx, '#e53935', x + 18, y + 10, 4, 4); px(ctx, '#ffb300', x + 23, y + 17, 4, 3); }
+    if (kind === 'rooster') { px(ctx, '#3e2a18', x + 3, y + 8, 7, 12); px(ctx, '#c0662a', x + 8, y + 12, 16, 14); px(ctx, '#e53935', x + 17, y + 4, 6, 8); px(ctx, '#ffb300', x + 24, y + 15, 4, 3); }
+    if (kind === 'chick') { px(ctx, '#ffe066', x + 11, y + 18, 10, 9); px(ctx, '#ffb300', x + 21, y + 21, 3, 2); }
+    if (kind === 'kneazle') { px(ctx, '#d35400', x + 6, y + 16, 18, 10); px(ctx, '#d35400', x + 22, y + 12, 8, 8); px(ctx, '#a84300', x + 2, y + 10, 4, 10); }
+    if (kind === 'elf') { px(ctx, '#9e9e8e', x + 11, y + 14, 10, 14); px(ctx, '#c7c7b0', x + 10, y + 6, 12, 9); px(ctx, '#c7c7b0', x + 4, y + 7, 6, 3); px(ctx, '#c7c7b0', x + 22, y + 7, 6, 3); }
+    if (kind === 'worker') { px(ctx, '#6d4c2f', x + 10, y + 12, 12, 16); px(ctx, '#f0c8a0', x + 11, y + 5, 10, 8); px(ctx, '#3e2a18', x + 8, y + 2, 16, 4); }
+  };
+}
+
+function pixelBuilding(kind) {
+  return function(ctx, x, y) {
+    if (kind === 'cellar') { px(ctx, '#5d7a3a', x + 6, y + 28, 52, 30); px(ctx, '#6d5a45', x + 22, y + 36, 20, 22); }
+    if (kind === 'oven') { px(ctx, '#a0522d', x + 10, y + 22, 44, 36); px(ctx, '#2b1a10', x + 22, y + 36, 20, 14); px(ctx, '#ff9f1a', x + 26, y + 42, 12, 6); px(ctx, '#7a3d20', x + 40, y + 8, 8, 16); }
+    if (kind === 'cheese') { px(ctx, '#c49a5a', x + 14, y + 22, 36, 36); px(ctx, '#8a6a3a', x + 14, y + 30, 36, 3); px(ctx, '#f1c40f', x + 22, y + 10, 20, 12); }
+  };
+}
+
+function drawScene(time, dt) {
+  const ctx = document.getElementById('farmCanvas').getContext('2d');
+  ctx.setTransform(CANVAS_SCALE, 0, 0, CANVAS_SCALE, 0, 0);
+  ctx.imageSmoothingEnabled = useSprites();
+  ctx.imageSmoothingQuality = 'high';
+  hitAreas = [];
+  const season = currentSeason();
+  drawGround(ctx, season);
+  const houseName = 'house_' + REGIONS[state.region].sprite + '_' + season;
+  paintBox(ctx, houseName, HOUSE_RECT.x, HOUSE_RECT.y, HOUSE_RECT.w, HOUSE_RECT.h, function() { pixelHouse(ctx, HOUSE_RECT.x, HOUSE_RECT.y, season); });
+  addHit(houseName, HOUSE_RECT, 'Дом');
+  drawTree(ctx, season);
+  drawGreenhouse(ctx);
+  [['cellar', state.hasCellar, 300], ['oven', state.hasOven, OVEN_X], ['cheese', state.hasCheeseMaker, 428]].forEach(function(b) {
+    if (!b[1]) return;
+    const rect = { x: b[2], y: 76, w: 64, h: 64 };
+    paint(ctx, 'building_' + b[0], rect.x, rect.y, 64, pixelBuilding(b[0]));
+    if (season === 'winter' && hasImage('building_' + b[0])) drawRoofSnow(ctx, b[0], rect);
+    addHit('building_' + b[0], rect, BUILDING_TITLES[b[0]]);
+  });
+  drawSmoke(ctx, time, dt);
+  drawFields(ctx);
+  drawBeds(ctx);
+  drawPen(ctx, time);
+  drawHelpers(ctx, time);
+  drawWeather(ctx, dt);
+  drawAccio(ctx, time);
+}
+
+function drawGround(ctx, season) {
+  const name = 'ground_' + season;
+  if (hasImage(name)) {
+    for (let x = 0; x < CANVAS_W; x += 64) for (let y = 0; y < CANVAS_H; y += 64) paintBox(ctx, name, x, y, 64, 64, px);
+    return;
+  }
+  px(ctx, GROUND_COLORS[season], 0, 0, CANVAS_W, CANVAS_H);
+  px(ctx, 'rgba(0,0,0,0.12)', 0, 292, 500, 20);
+}
+
+function smokeLevel() {
+  const need = getHeatingWoodNeed();
+  return need <= 0 ? 0 : (need >= 2 ? 2 : 1);
+}
+
+function drawRoofSnow(ctx, key, rect) {
+  const s = rect.w / 128;
+  ROOF_SNOW[key].forEach(function(p) {
+    const x = Math.round(rect.x + p[0] * s);
+    const y = Math.round(rect.y + p[1] * s);
+    const w = Math.round(p[2] * s);
+    const h = Math.max(2, Math.round(p[3] * s));
+    px(ctx, ROOF_SNOW_COLOR, x, y, w, h);
+    px(ctx, ROOF_SNOW_SHADE, x, y + h - 1, w, 1);
+  });
+}
+
+function drawSnowCover(ctx, r) {
+  const veil = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
+  veil.addColorStop(0, 'rgba(255,255,255,' + SNOW_TOP_ALPHA + ')');
+  veil.addColorStop(SNOW_FADE_AT, 'rgba(255,255,255,' + SNOW_VEIL_ALPHA + ')');
+  veil.addColorStop(1, 'rgba(255,255,255,' + SNOW_VEIL_ALPHA + ')');
+  ctx.fillStyle = veil;
+  ctx.fillRect(r.x, r.y, r.w, r.h);
+}
+
+function spawnOvenSmoke(time, dt) {
+  if (!state.hasOven || time >= ovenSmokeUntil) return;
+  if (smokePuffs.length >= SMOKE_MAX_PUFFS || Math.random() >= SMOKE_STRONG_RATE * dt) return;
+  const point = hasImage('building_oven') ? OVEN_SMOKE_SPRITE : OVEN_SMOKE_PIXEL;
+  smokePuffs.push({ x: OVEN_X + point[0] + (Math.random() - 0.5) * 3, y: 76 + point[1], age: 0, level: 2, phase: Math.random() * 6.28 });
+}
+
+function drawSmoke(ctx, time, dt) {
+  spawnOvenSmoke(time, dt);
+  const level = smokeLevel();
+  if (level > 0) {
+    const rate = level === 2 ? SMOKE_STRONG_RATE : SMOKE_WEAK_RATE;
+    SMOKE_POINTS[REGIONS[state.region].sprite].forEach(function(p) {
+      if (smokePuffs.length >= SMOKE_MAX_PUFFS || Math.random() >= rate * dt) return;
+      smokePuffs.push({ x: HOUSE_RECT.x + p[0] + (Math.random() - 0.5) * 3, y: HOUSE_RECT.y + p[1], age: 0, level: level, phase: Math.random() * 6.28 });
+    });
+  }
+  smokePuffs = smokePuffs.filter(function(p) { return p.age < SMOKE_LIFE_MS; });
+  smokePuffs.forEach(function(p) {
+    p.age += dt;
+    const t = p.age / SMOKE_LIFE_MS;
+    p.y -= (p.level === 2 ? SMOKE_RISE_STRONG : SMOKE_RISE_WEAK) * dt;
+    p.x += (SMOKE_DRIFT_BASE + state.currentWind * SMOKE_DRIFT_WIND) * dt + Math.sin(p.age / 350 + p.phase) * 0.04;
+    const size = (p.level === 2 ? 5 : 3) * (1 + t * 1.8);
+    ctx.globalAlpha = (1 - t) * (p.level === 2 ? 0.7 : 0.45);
+    px(ctx, p.level === 2 ? '#8d8d92' : '#b9b9bd', Math.round(p.x - size / 2), Math.round(p.y - size / 2), Math.round(size), Math.round(size));
+  });
+  ctx.globalAlpha = 1;
+}
+
+function drawTree(ctx, season) {
+  const tree = state.appleTree;
+  let variant = null;
+  if (tree.exists) variant = tree.ageYears < 1 ? 'tree_sapling' : (state.turn >= 9 && state.turn <= 12 && state.year !== tree.restingYear ? 'tree_apples' : 'tree_' + season);
+  else if (tree.chopped) variant = 'tree_stump';
+  if (!variant) return;
+  paint(ctx, variant, 156, 76, 64, function(c, x, y, s) { pixelTree(c, x, y, s, variant); });
+  addHit(variant, plotRect('tree', 0), 'Яблоня');
+}
+
+function pixelGhBeds(ctx, x, y) {
+  const tile = pixelTile('bed_empty');
+  tile(ctx, x, y, 64, 64);
+  tile(ctx, x, y + 64, 64, 64);
+}
+
+function pixelGhCrop(stage) {
+  return function(ctx, x, y) {
+    pixelCrop('mandrake', stage)(ctx, x, y);
+    pixelCrop('mandrake', stage)(ctx, x, y + 64);
+  };
+}
+
+function ghVegStage(veg) {
+  const stage = cropStage(state.ghPlot.progress, 3);
+  if (stage < 2) return stage;
+  const isCucumber = veg === 'cucumber';
+  if (getMonthIdx() < (isCucumber ? GH_CUCUMBER_START_MONTH : GH_TOMATO_START_MONTH)) return 1;
+  return (isCucumber ? canPickCucumber() : canPickTomato()) ? 2 : 3;
+}
+
+function ghLayers() {
+  const gp = state.ghPlot;
+  if (gp.type === 'mandrake') {
+    const stage = cropStage(gp.progress, 6);
+    return [{ name: 'gh_mandrake_' + stage, h: 128, fallback: pixelGhCrop(stage) }];
+  }
+  if (gp.type !== 'veggies') return [];
+  return GH_VEG_KEYS.map(function(veg, k) {
+    const stage = ghVegStage(veg);
+    return { name: 'gh_' + veg + '_' + stage, dy: k * 64, h: 64, fallback: pixelCrop(veg, Math.min(stage, 2) === stage ? stage : 1) };
+  });
+}
+
+function ghTitle() {
+  const gp = state.ghPlot;
+  if (gp.type === 'mandrake') return 'Теплица: мандрагора (' + gp.progress + '/6)';
+  if (gp.type === 'veggies') return 'Теплица: огурцы и помидоры (' + gp.progress + '/3)';
+  return 'Теплица (пусто)';
+}
+
+function glassNoise(i) {
+  const v = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+function ghBrokenShare() {
+  const c = state.condition.greenhouse;
+  const stage = GH_GLASS_STAGES.find(function(st) { return c <= st.upTo; });
+  return stage ? stage.share : 0;
+}
+
+function drawIntactPane(ctx, x, y, w, h, slash) {
+  ctx.fillStyle = 'rgba(' + GLASS_RGB + ',0.12)';
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = 'rgba(' + GLASS_RGB + ',0.4)';
+  ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  ctx.strokeStyle = 'rgba(' + GLASS_RGB + ',0.55)';
+  ctx.beginPath();
+  ctx.moveTo(x + (slash ? 0 : w), y);
+  ctx.lineTo(x + (slash ? w : 0), y + h);
+  ctx.stroke();
+}
+
+function drawShards(ctx, x, y, w, h, seed) {
+  ctx.strokeStyle = 'rgba(' + GLASS_RGB + ',0.5)';
+  ctx.beginPath();
+  for (let k = 0; k < 3; k++) {
+    const x1 = x + glassNoise(seed * 7 + k) * w;
+    const y1 = y + glassNoise(seed * 11 + k) * h;
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 + (glassNoise(seed * 13 + k) - 0.5) * w * 0.9, y1 + (glassNoise(seed * 17 + k) - 0.5) * h * 0.9);
+  }
+  ctx.stroke();
+}
+
+function drawGhGlass(ctx) {
+  if (ghHover) return;
+  const share = ghBrokenShare();
+  const left = GH_RECT.x + GH_FRAME;
+  const top = GH_RECT.y + GH_FRAME;
+  const pw = (GH_RECT.w - 2 * GH_FRAME) / GH_PANE_COLS;
+  const ph = (GH_RECT.h - 2 * GH_FRAME) / GH_PANE_ROWS;
+  ctx.lineWidth = 1;
+  for (let i = 0; i < GH_PANE_COLS * GH_PANE_ROWS; i++) {
+    const col = i % GH_PANE_COLS;
+    const row = Math.floor(i / GH_PANE_COLS);
+    const x = left + col * pw;
+    const y = top + row * ph;
+    if (glassNoise(i) >= share) drawIntactPane(ctx, x, y, pw, ph, (row + col) % 2 === 0);
+    else drawShards(ctx, x, y, pw, ph, i);
+  }
+}
+
+function drawGreenhouse(ctx) {
+  if (!state.hasGreenhouse) return;
+  const g = GH_RECT;
+  const gp = state.ghPlot;
+  paintBox(ctx, 'greenhouse_beds', g.x, g.y, g.w, g.h, pixelGhBeds);
+  const layers = ghLayers();
+  layers.forEach(function(l) { paintBox(ctx, l.name, g.x, g.y + (l.dy || 0), g.w, l.h, l.fallback); });
+  if (currentSeason() === 'winter' && ghBrokenShare() >= GH_SNOW_SHARE) drawSnowCover(ctx, g);
+  ctx.strokeStyle = WOOD_COLOR;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(g.x + 1.5, g.y + 1.5, g.w - 3, g.h - 3);
+  drawGhGlass(ctx);
+  addHit(gp.type ? layers.map(function(l) { return l.name; }) : 'greenhouse_beds', g, ghTitle());
+}
+
+function drawFields(ctx) {
+  state.fields.forEach(function(f, i) {
+    const r = plotRect('field', i);
+    const tile = f.unlocked ? 'field_empty' : 'field_locked';
+    paintBox(ctx, tile, r.x, r.y, r.w, r.h, pixelTile(tile));
+    const winter = currentSeason() === 'winter';
+    if (!f.crop) {
+      if (winter && f.unlocked) drawSnowCover(ctx, r);
+      addHit(tile, r, 'Большое поле №' + (i + 1) + (f.unlocked ? ' (пусто)' : ' (закрыто)'));
+      return;
+    }
+    const stage = cropStage(f.progress, 5);
+    const pixelKey = f.crop === 'wheat' ? 'wheat' : 'fieldPotato';
+    const name = 'field_' + (f.crop === 'wheat' ? 'wheat' : 'potato') + '_' + stage;
+    paintBox(ctx, name, r.x, r.y, r.w, r.h, function(c, x, y) {
+      for (let k = 0; k < 3; k++) pixelCrop(pixelKey, stage)(c, x + k * 64, y);
+    });
+    if (winter) drawSnowCover(ctx, r);
+    addHit(name, r, 'Большое поле №' + (i + 1) + ': ' + (f.crop === 'wheat' ? 'пшеница' : 'картофель') + ' (' + f.progress + '/5)');
+  });
+}
+
+function drawBeds(ctx) {
+  state.beds.forEach(function(b, i) {
+    const r = bedRect(i);
+    const tile = hasWeed(b) ? 'bed_weed' : 'bed_empty';
+    paint(ctx, tile, r.x, r.y, 64, pixelTile(tile));
+    const winter = currentSeason() === 'winter';
+    if (!b.crop) {
+      if (winter) drawSnowCover(ctx, r);
+      addHit(tile, r, bedLabel(i) + (hasWeed(b) ? ' (поросла травой)' : ' (пусто)'));
+      return;
+    }
+    const max = bedMaxSteps(b);
+    const view = b.crop === 'onion' ? onionView(b) : { name: 'crop_' + b.crop + '_' + cropStage(b.progress, max), stage: cropStage(b.progress, max) };
+    const name = view.name;
+    paint(ctx, name, r.x, r.y, 64, pixelCrop(b.crop, view.stage));
+    if (winter) drawSnowCover(ctx, r);
+    addHit(name, r, bedLabel(i) + ': ' + BED_CROP_NAMES[b.crop] + ' (' + b.progress + '/' + max + ')');
+  });
+}
+
+function drawPen(ctx, time) {
+  ctx.strokeStyle = WOOD_COLOR;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(498, 8, 136, 280);
+  state.cows.forEach(function(c, i) {
+    const kind = !isAdult(c) ? 'calf' : (c.sex === 'm' ? 'bull' : 'cow');
+    const rect = { x: 502 + (i % 2) * 66, y: 10 + Math.floor(i / 2) * 52, w: 64, h: 64 };
+    paint(ctx, kind + '_' + animBeat(time, i), rect.x, rect.y, 64, pixelCow(kind));
+    addHit(kind + '_0', rect, ANIMAL_TITLES[kind]);
+  });
+  state.chickens.forEach(function(c, i) {
+    const kind = !isAdult(c) ? 'chick' : (c.sex === 'm' ? 'rooster' : 'chicken');
+    const bob = animBeat(time, i);
+    const rect = { x: 504 + (i % 4) * 32, y: 176 + Math.floor(i / 4) * 36, w: 32, h: 32 };
+    paint(ctx, kind + '_' + bob, rect.x, rect.y - bob, 32, pixelSmall(kind));
+    addHit(kind + '_0', rect, ANIMAL_TITLES[kind]);
+  });
+}
+
+function drawHelper(ctx, kind, frame, x) {
+  const rect = { x: x, y: PATH_Y, w: 32, h: 32 };
+  paint(ctx, kind + '_' + frame, rect.x, rect.y, 32, pixelSmall(kind));
+  addHit(kind + '_0', rect, ANIMAL_TITLES[kind]);
+}
+
+function drawHelpers(ctx, time) {
+  const beat = animBeat(time, 0);
+  if (state.hasKneazle) {
+    const phase = time / 2600;
+    const x = 16 + (Math.sin(phase) + 1) * KNEAZLE_RANGE;
+    const frame = images.kneazle_1 ? Math.floor(time / KNEAZLE_FRAME_MS) % 2 : 0;
+    ctx.save();
+    if (Math.cos(phase) < 0) { ctx.translate(2 * x + 32, 0); ctx.scale(-1, 1); }
+    paint(ctx, 'kneazle_' + frame, x, PATH_Y, 32, pixelSmall('kneazle'));
+    ctx.restore();
+    addHit('kneazle_0', { x: x, y: PATH_Y, w: 32, h: 32 }, ANIMAL_TITLES.kneazle);
+  }
+  if (state.hasElf) drawHelper(ctx, 'elf', beat, 440);
+  if (state.worker.hired) drawHelper(ctx, 'worker', beat, 466);
+}
+
+function weatherKind() {
+  const sky = state.currentSky;
+  if (sky === "Ураган и ливень") return 'storm';
+  if (sky === "Снегопад") return 'snow';
+  if (sky === "Дождь" || sky === "Половодье и ливни") return 'rain';
+  return 'none';
+}
+
+function drawWeather(ctx, dt) {
+  const kind = weatherKind();
+  const sky = state.currentSky;
+  if (sky === "Пасмурно" || kind === 'rain') px(ctx, 'rgba(30,35,55,0.18)', 0, 0, CANVAS_W, CANVAS_H);
+  if (kind === 'storm') px(ctx, 'rgba(20,20,40,0.32)', 0, 0, CANVAS_W, CANVAS_H);
+  if (sky === "Пекло, ни облачка" || sky === "Жара") px(ctx, 'rgba(255,170,60,0.12)', 0, 0, CANVAS_W, CANVAS_H);
+  const target = kind === 'none' ? 0 : (kind === 'storm' ? 160 : 90);
+  while (weatherDrops.length < target) weatherDrops.push({ x: Math.random() * CANVAS_W, y: Math.random() * CANVAS_H, v: 0.6 + Math.random() * 0.6 });
+  weatherDrops.length = target;
+  const speed = kind === 'snow' ? 0.04 : (kind === 'storm' ? 0.7 : 0.45);
+  const drift = kind === 'storm' ? 0.5 : 0;
+  ctx.fillStyle = kind === 'snow' ? '#ffffff' : 'rgba(170,205,255,0.7)';
+  weatherDrops.forEach(function(d) {
+    d.y += speed * d.v * dt;
+    d.x += (drift * d.v + (kind === 'snow' ? Math.sin(d.y / 18) * 0.3 : 0)) * dt * 0.3;
+    if (d.y > CANVAS_H) { d.y = -8; d.x = Math.random() * CANVAS_W; }
+    if (d.x > CANVAS_W) d.x -= CANVAS_W;
+    if (kind === 'snow') ctx.fillRect(d.x, d.y, 3, 3);
+    else ctx.fillRect(d.x, d.y, 2, kind === 'storm' ? 12 : 8);
+  });
+}
+
+function flyToHouse(rect, item, qty) {
+  const now = performance.now();
+  const count = Math.min(28, 6 + qty * 2);
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      sx: rect.x + Math.random() * rect.w, sy: rect.y + Math.random() * rect.h,
+      start: now + i * 25 + Math.random() * 120, dur: ACCIO_FLIGHT_MS * (0.8 + Math.random() * 0.4),
+      lift: 40 + Math.random() * 60, color: ITEM_COLORS[item] || '#ffd700', size: 3 + Math.floor(Math.random() * 3)
+    });
+  }
+}
+function castAccioGlow() { accioGlowUntil = performance.now() + 1600; }
+function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+function drawAccio(ctx, now) {
+  if (now < accioGlowUntil) {
+    const a = (accioGlowUntil - now) / 1600;
+    ctx.strokeStyle = 'rgba(255,215,0,' + (0.6 * a).toFixed(2) + ')';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(12, 4, 136, 136);
+  }
+  particles = particles.filter(function(p) { return now < p.start + p.dur + SPARK_MS; });
+  particles.forEach(function(p) {
+    const t = (now - p.start) / p.dur;
+    if (t < 0) return;
+    if (t <= 1) {
+      [0, 0.04, 0.08].forEach(function(lag, i) {
+        const e = easeInOut(Math.max(0, t - lag));
+        ctx.globalAlpha = 1 - i * 0.35;
+        px(ctx, p.color, p.sx + (HOUSE_DOOR.x - p.sx) * e, p.sy + (HOUSE_DOOR.y - p.sy) * e - Math.sin(Math.PI * e) * p.lift, p.size, p.size);
+      });
+      ctx.globalAlpha = 1;
+      return;
+    }
+    const fade = 1 - (now - p.start - p.dur) / SPARK_MS;
+    ctx.globalAlpha = Math.max(0, fade);
+    px(ctx, '#fff3b0', HOUSE_DOOR.x + (p.sx % 17) - 8, HOUSE_DOOR.y + (p.sy % 13) - 6 - (1 - fade) * 10, 2, 2);
+    ctx.globalAlpha = 1;
+  });
+}
+
+const MUNGO_CLIENT = "Больница Св. Мунго";
+const MUNGO_LETTER_DELAY = 2;
+const MUNGO_ASK_CHANCE = 0.12;
+const MUNGO_ASK_WEATHER = ['autumnCold', 'autumnWinter', 'winterSnow', 'winterMild', 'winterFrost', 'springCold', 'springFlood'];
+const MUNGO_QUARANTINE_MIN_TURNS = 12;
+const MUNGO_QUARANTINE_END_TURN = 5;
+const GH_CLEAR_TURN = 14;
+const CHART_W = 480;
+const CHART_H = 210;
+const CHART_PAD = { l: 48, r: 16, t: 20, b: 28 };
+const CHART_TICKS = 4;
+const CHART_LINE = '#6b4423';
+const CHART_ALERT = '#b3423b';
+const FINAL_TAB_COUNT = 3;
+const FINAL_AD_IMAGE = 'final_ad';
+
+function toSickles(knuts) { return Math.round(knuts / KNUTS_PER_SICKLE); }
+function newYearStats() { return { done: 0, failed: 0, penalty: 0, rats: 0, pixies: 0, foxes: 0, gnomes: 0 }; }
+function hasStat(stats) { return stats.rats + stats.pixies + stats.foxes + stats.gnomes > 0; }
+
+function extremeSeasonNames(year) {
+  return SEASONS.map(s => WEATHER[state.weatherPlan[year - 1][s]]).filter(w => w.extreme).map(w => w.name);
+}
+
+function recordYearEnd() {
+  state.history.push(Object.assign({ year: state.year, worth: toSickles(calcNetWorth()), extreme: extremeSeasonNames(state.year) }, state.yearStats));
+  state.yearStats = newYearStats();
+}
+
+function chartSvg(entries) {
+  const innerW = CHART_W - CHART_PAD.l - CHART_PAD.r;
+  const innerH = CHART_H - CHART_PAD.t - CHART_PAD.b;
+  const worths = entries.map(e => e.worth);
+  const lo = Math.min(0, Math.min.apply(null, worths));
+  const hi = Math.max(1, Math.max.apply(null, worths)) * 1.1;
+  const xAt = i => CHART_PAD.l + (entries.length === 1 ? innerW / 2 : innerW * i / (entries.length - 1));
+  const yAt = v => CHART_PAD.t + innerH * (1 - (v - lo) / (hi - lo));
+  let svg = '<svg viewBox="0 0 ' + CHART_W + ' ' + CHART_H + '" style="width:100%;max-width:' + CHART_W + 'px;background:#efe6cf;border:1px solid #8c6b43;border-radius:4px;">';
+  for (let t = 0; t <= CHART_TICKS; t++) {
+    const v = lo + (hi - lo) * t / CHART_TICKS;
+    const y = yAt(v);
+    svg += '<line x1="' + CHART_PAD.l + '" x2="' + (CHART_W - CHART_PAD.r) + '" y1="' + y + '" y2="' + y + '" stroke="#cdbb95" stroke-width="1"/>' +
+      '<text x="' + (CHART_PAD.l - 6) + '" y="' + (y + 3) + '" font-size="10" text-anchor="end" fill="#5a4630">' + Math.round(v) + '</text>';
+  }
+  const line = entries.map((e, i) => xAt(i) + ',' + yAt(e.worth)).join(' ');
+  const baseY = yAt(Math.max(lo, 0));
+  svg += '<polygon points="' + xAt(0) + ',' + baseY + ' ' + line + ' ' + xAt(entries.length - 1) + ',' + baseY + '" fill="rgba(107,68,35,0.15)"/>' +
+    '<polyline points="' + line + '" fill="none" stroke="' + CHART_LINE + '" stroke-width="2.5"/>';
+  entries.forEach(function(e, i) {
+    const alert = e.extreme && e.extreme.length > 0;
+    svg += '<circle cx="' + xAt(i) + '" cy="' + yAt(e.worth) + '" r="4.5" fill="' + (alert ? CHART_ALERT : CHART_LINE) + '"/>' +
+      '<text x="' + xAt(i) + '" y="' + (yAt(e.worth) - 9) + '" font-size="10" text-anchor="middle" fill="#241c14">' + e.worth + '</text>' +
+      '<text x="' + xAt(i) + '" y="' + (CHART_H - 10) + '" font-size="10" text-anchor="middle" fill="#5a4630">' + (e.year ? 1945 + e.year : 'Старт') + '</text>';
+  });
+  return svg + '</svg><div class="muted" style="color:#5a4630;">Капитал в сиклях на конец года. Красная точка – год со стихией.</div>';
+}
+
+function yearEntryText(e, prev) {
+  const delta = prev ? e.worth - prev.worth : 0;
+  const deltaText = prev ? ' (' + (delta >= 0 ? '+' : '') + delta + ' S к прошлому году)' : '';
+  let html = '<p>Капитал на конец года: <b>' + e.worth + ' S</b>' + deltaText + '.</p>' +
+    '<p>Контракты: выполнено <b>' + e.done + '</b>, провалено <b>' + e.failed + '</b>' +
+    (e.failed > 0 ? ', неустойки и возвраты авансов: ' + fmtSK(e.penalty) : ', неустоек не было') + '.</p>';
+  if (e.extreme && e.extreme.length > 0) {
+    html += '<p>⚡ Год принёс стихию: <b>' + e.extreme.join(', ') + '</b>. ' +
+      (delta < 0 ? 'Капитал просел – на графике это видно.' : 'Поместье устояло, капитал не упал.') + '</p>';
+  }
+  if (state.hasKneazle || hasStat(e)) {
+    html += '<p>🐈 Кот-жмыр за год: крыс поймано – ' + e.rats + ', налётов пикси отбито – ' + e.pixies + ', лис отогнано – ' + e.foxes + ', гномов прогнано – ' + e.gnomes + '.</p>';
+  }
+  return html;
+}
+
+function buildYearReport() {
+  const list = state.history.filter(e => e.year > 0);
+  const last = list[list.length - 1];
+  const prev = state.history[state.history.indexOf(last) - 1];
+  return yearEntryText(last, prev) + chartSvg(state.history);
+}
+
+function finalTab(index) {
+  for (let i = 0; i < FINAL_TAB_COUNT; i++) {
+    document.getElementById('final-tab-' + i).style.display = i === index ? 'block' : 'none';
+    document.getElementById('final-btn-' + i).className = i === index ? 'tab-btn tab-active' : 'tab-btn';
+  }
+}
+
+function finalYearsTable() {
+  const rows = state.history.filter(e => e.year > 0).map(e =>
+    '<tr><td>' + (1945 + e.year) + (e.extreme.length ? ' ⚡' : '') + '</td><td>' + e.worth + ' S</td><td>' + e.done + ' / ' + e.failed + '</td><td>' +
+    e.rats + '/' + e.pixies + '/' + e.foxes + '/' + e.gnomes + '</td></tr>').join('');
+  return '<table><thead><tr><th>Год</th><th>Капитал</th><th>Контракты (вып./пров.)</th><th>Жмыр: крысы/пикси/лисы/гномы</th></tr></thead><tbody>' + rows + '</tbody></table>';
+}
+
+function buildFinalHtml(worth, galleons, rank) {
+  const s = state.stats;
+  const best = state.history.filter(e => e.year > 0).reduce((a, e) => (e.worth > a.worth ? e : a), { worth: -Infinity, year: 0 });
+  const total = state.history.filter(e => e.year > 0).reduce((a, e) => ({ rats: a.rats + e.rats, pixies: a.pixies + e.pixies, foxes: a.foxes + e.foxes, gnomes: a.gnomes + e.gnomes }), { rats: 0, pixies: 0, foxes: 0, gnomes: 0 });
+  const tabs = ['Итог', 'График', 'По годам'].map((t, i) => '<button id="final-btn-' + i + '" class="tab-btn' + (i === 0 ? ' tab-active' : '') + '" onclick="finalTab(' + i + ')">' + t + '</button>').join(' ');
+  const summary = '<p>Вы прошли все 7 лет!</p><p><b>Итоговый капитал:</b> ' + toSickles(worth) + ' S (~' + galleons.toFixed(1) + ' G)</p><p><b>Звание:</b> ' + rank + '</p>' +
+    '<p>Контрактов выполнено: ' + s.contractsDone + ', провалено: ' + s.contractsFailed + '. «Акцио, урожай!» – ' + s.accioCount + ' раз.</p>' +
+    (best.year ? '<p>Лучший год по капиталу: <b>' + (1945 + best.year) + '</b> (' + best.worth + ' S).</p>' : '') +
+    (state.hasKneazle || hasStat(total) ? '<p>🐈 Кот-жмыр за все годы: крыс – ' + total.rats + ', пикси – ' + total.pixies + ', лис – ' + total.foxes + ', гномов – ' + total.gnomes + '.</p>' : '') +
+    '<img src="' + IMG_DIR + FINAL_AD_IMAGE + '.png" alt="" style="display:none;max-width:100%;margin:10px auto 0;" onload="this.style.display=\'block\'">';
+  return '<div style="text-align:center;margin-bottom:8px;">' + tabs + '</div>' +
+    '<div id="final-tab-0">' + summary + '</div>' +
+    '<div id="final-tab-1" style="display:none;">' + chartSvg(state.history) + '</div>' +
+    '<div id="final-tab-2" style="display:none;">' + finalYearsTable() + '</div>';
+}
+
+function quarantineEndAbs(fromAbs) {
+  let abs = fromAbs + MUNGO_QUARANTINE_MIN_TURNS;
+  while ((abs - 1) % TURNS_PER_YEAR + 1 !== MUNGO_QUARANTINE_END_TURN) abs++;
+  return abs;
+}
+
+function canAskMandrake() {
+  return state.inv.mandrake >= 1 && state.mungo.phase === 'none' && state.mungoAskYear !== state.year &&
+    MUNGO_ASK_WEATHER.includes(state.seasonWeatherKey);
+}
+
+function isMungoQuarantined() { return state.mungo.phase === 'quarantine'; }
+
+function declineMungo() {
+  state.mungo = { phase: 'refused', atAbs: absTurn() + MUNGO_LETTER_DELAY };
+  closeModal();
+}
+
+function donateMungo() {
+  if (state.inv.mandrake >= 1) {
+    state.inv.mandrake -= 1;
+    state.mungo = { phase: 'donated', atAbs: absTurn() + MUNGO_LETTER_DELAY };
+    log("🏥 Вы передали корень мандрагоры в Больницу Св. Мунго. Целители обещали ответить совой.");
+  }
+  closeModal();
+}
+
+function processMungoLetters() {
+  const m = state.mungo;
+  if (m.phase === 'quarantine' && absTurn() >= m.untilAbs) {
+    state.mungo = { phase: 'none' };
+    log("🏥 Больница Св. Мунго сняла карантин и снова принимает заказы.");
+    return;
+  }
+  if ((m.phase !== 'refused' && m.phase !== 'donated') || absTurn() < m.atAbs) return;
+  if (m.phase === 'donated') {
+    state.reputation[MUNGO_CLIENT] = Math.min(MAX_REPUTATION, reputationOf(MUNGO_CLIENT) + 1);
+    state.mungo = { phase: 'none' };
+    log("🏥 Больница Св. Мунго благодарит вас: драконья оспа отступила (+1 ★).");
+    showModal("Благодарность из Больницы Св. Мунго", "<p>Ваш корень мандрагоры подоспел вовремя: драконья оспа отступила, больные пошли на поправку.</p><p>Целители запомнят вашу щедрость – репутация у больницы выросла (<b>+1 ★</b>).</p>");
+    return;
+  }
+  state.mungo = { phase: 'quarantine', untilAbs: quarantineEndAbs(absTurn()) };
+  state.contracts = state.contracts.filter(c => c.client !== MUNGO_CLIENT || c.accepted);
+  log("🏥 Больница Св. Мунго закрыта на карантин: заказов от неё не будет.");
+  showModal("Больница Св. Мунго на карантине", "<p>Из-за вспышки драконьей оспы больница закрыта на карантин и прекратила общение со всеми поставщиками.</p><p>Контрактов от неё не ждите минимум полгода – примерно до мая–июня.</p>");
+}
+
+function canClearVeggies() {
+  const gp = state.ghPlot;
+  return (gp.cucLeft <= 0 && gp.tomLeft <= 0) || (state.turn >= GH_CLEAR_TURN && !canPickTomato());
+}
+
+function animationFrame(time) {
+  const dt = Math.min(50, time - lastFrameTime || 16);
+  lastFrameTime = time;
+  if (state && document.getElementById('game-ui').style.display === 'block') drawScene(time, dt);
+  requestAnimationFrame(animationFrame);
+}
+
+</script>
+<script src="admin.js"></script>
+</body>
+</html>
